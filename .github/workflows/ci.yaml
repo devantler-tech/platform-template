@@ -29,7 +29,7 @@ jobs:
           persist-credentials: false
       - name: Check documentation
         id: links
-        uses: devantler-tech/.github/actions/validate-retired-repo-links@f6b200f553bdd94e269c3ee60a93a09c2ad415e4 # v22.5.0
+        uses: devantler-tech/.github/actions/validate-retired-repo-links@b01041dc9edca64991d6604e39f563e7a53c27c5 # v23.14.0
         with:
           enabled: "true"
       - name: Require a complete scan
@@ -48,7 +48,7 @@ jobs:
       - name: Reject the seeded retired link
         id: negative
         continue-on-error: true
-        uses: devantler-tech/.github/actions/validate-retired-repo-links@f6b200f553bdd94e269c3ee60a93a09c2ad415e4 # v22.5.0
+        uses: devantler-tech/.github/actions/validate-retired-repo-links@b01041dc9edca64991d6604e39f563e7a53c27c5 # v23.14.0
         with:
           enabled: "true"
           working-directory: ${{ steps.fixture.outputs.directory }}
