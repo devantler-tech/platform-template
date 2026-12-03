@@ -364,7 +364,7 @@ jobs:
       - name: ⚙️ Install cosign
         env:
           # renovate: datasource=github-releases depName=sigstore/cosign extractVersion=^v(?<version>.+)$
-          COSIGN_VERSION: "3.1.5"
+          COSIGN_VERSION: "3.1.6"
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
         with:
           cosign-release: 'v${{ env.COSIGN_VERSION }}'
