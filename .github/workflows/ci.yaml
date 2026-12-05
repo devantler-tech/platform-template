@@ -29,7 +29,7 @@ jobs:
           persist-credentials: false
       - name: Check documentation
         id: links
-        uses: devantler-tech/.github/actions/validate-retired-repo-links@b01041dc9edca64991d6604e39f563e7a53c27c5 # v23.14.0
+        uses: devantler-tech/.github/actions/validate-retired-repo-links@ea399e787e257e098f0bdd195baea3a15b940285 # v23.15.2
         with:
           enabled: "true"
       - name: Require a complete scan
@@ -48,7 +48,7 @@ jobs:
       - name: Reject the seeded retired link
         id: negative
         continue-on-error: true
-        uses: devantler-tech/.github/actions/validate-retired-repo-links@b01041dc9edca64991d6604e39f563e7a53c27c5 # v23.14.0
+        uses: devantler-tech/.github/actions/validate-retired-repo-links@ea399e787e257e098f0bdd195baea3a15b940285 # v23.15.2
         with:
           enabled: "true"
           working-directory: ${{ steps.fixture.outputs.directory }}
@@ -149,7 +149,7 @@ jobs:
 
       - name: 🏷️ Validate naming conventions
         id: naming
-        uses: devantler-tech/.github/actions/validate-naming@b01041dc9edca64991d6604e39f563e7a53c27c5 # v23.14.0
+        uses: devantler-tech/.github/actions/validate-naming@ea399e787e257e098f0bdd195baea3a15b940285 # v23.15.2
         with:
           config-file: .github/manifest-naming.yaml
 
@@ -197,7 +197,7 @@ jobs:
           remove_folders: "/usr/share/swift /usr/share/miniconda /usr/share/az* /usr/local/lib/node_modules /usr/local/share/chromium /usr/local/share/powershell /usr/local/julia /usr/local/aws-cli /usr/local/aws-sam-cli /usr/share/gradle"
 
       - name: 🧪 System Test
-        uses: devantler-tech/ksail/.github/actions/ksail-cluster@c9fbbff0e59e48ef37483d5448bc2a0562e495e0 # v7.216.93
+        uses: devantler-tech/ksail/.github/actions/ksail-cluster@b06e0a62fa4e04ea9d6be36de3e94d4c6ea80986 # v7.217.7
         with:
           distribution: Talos
           provider: Docker
@@ -220,7 +220,7 @@ jobs:
         # Shared composite — single source of truth for Flux failure diagnostics
         # (devantler-tech/actions#367). Default kustomizations match this job's
         # previous inline list (infrastructure-controllers infrastructure apps).
-        uses: devantler-tech/.github/actions/diagnose-flux@b01041dc9edca64991d6604e39f563e7a53c27c5 # v23.14.0
+        uses: devantler-tech/.github/actions/diagnose-flux@ea399e787e257e098f0bdd195baea3a15b940285 # v23.15.2
 
       - name: 🔥 Delete cluster
         if: always()
@@ -421,7 +421,7 @@ jobs:
         # Jobs) that previously only the system-test path emitted. kubectl uses
         # the Talos cert-based admin@prod kubeconfig, so no HCLOUD_TOKEN is
         # needed by the diagnostics themselves.
-        uses: devantler-tech/.github/actions/diagnose-flux@b01041dc9edca64991d6604e39f563e7a53c27c5 # v23.14.0
+        uses: devantler-tech/.github/actions/diagnose-flux@ea399e787e257e098f0bdd195baea3a15b940285 # v23.15.2
 
   ci-required-checks:
     name: CI - Required Checks
@@ -432,7 +432,7 @@ jobs:
       actions: read
     steps:
       - name: 📊 Evaluate job results
-        uses: devantler-tech/.github/actions/aggregate-job-checks@b01041dc9edca64991d6604e39f563e7a53c27c5 # v23.14.0
+        uses: devantler-tech/.github/actions/aggregate-job-checks@ea399e787e257e098f0bdd195baea3a15b940285 # v23.15.2
         with:
           check-workflow-startup: "true"
           job-results: >-
