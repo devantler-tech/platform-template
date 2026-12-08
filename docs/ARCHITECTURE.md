@@ -110,13 +110,16 @@ The cluster configuration lives under `k8s/*`:
 
 ### Files and ownership
 
-Paths marked template-owned are kept current in every instance by template-sync, so change them in
-the template. Instance-owned paths are listed in `.templatesyncignore`, and each instance tailors them.
+The tree covers the main paths. Paths marked template-owned are kept current in every instance by
+template-sync, so change them in the template. `.templatesyncignore` is the complete list of
+instance-owned paths, including exceptions inside template-owned folders, and each instance tailors
+them.
 
 ```
 k8s/                    # All Kubernetes manifests
   bases/                # Shared base resources (TEMPLATE-OWNED; never edit from an overlay)
     bootstrap/          # Flux post-build substitution variables (base ConfigMap + SOPS secret)
+                        #   (its variables-base-* files are instance-owned)
     infrastructure/     # Organized by resource type: controllers/, certificates/, gateway/,
                         #   cluster-policies/, external-secrets/, alerts/, vault-*/ (OpenBao), etc.
     apps/               # App deployments — whoami, homepage

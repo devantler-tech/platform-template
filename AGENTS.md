@@ -50,7 +50,7 @@ template-sync.
 
 ## Structure
 
-The annotated tree of every folder and top-level file, marking which are template-owned and which
+The annotated tree of the main folders and files, marking which are template-owned and which
 instance-owned, is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#files-and-ownership).
 
 The **Bootstrap workflow** (`.github/workflows/bootstrap.yaml`) is how a freshly
