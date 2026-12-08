@@ -77,7 +77,7 @@ kubectl kustomize k8s/clusters/prod/ > /dev/null
 | Single sign-on hosts or routes (oauth2-proxy, Dex) | `./scripts/tests/test-oauth2-proxy-sso-redirects.sh` |
 | Cilium default-deny network policies | `./scripts/tests/test-default-deny-shape.sh` |
 | `.github/workflows/bootstrap.yaml` or its documented inputs | `./scripts/validate-bootstrap-workflow.sh` (needs [actionlint](https://github.com/rhysd/actionlint)) |
-| A manifest's file or directory name | The naming check in [`AGENTS.md`](AGENTS.md#file-and-directory-naming-conventions) (needs Go) |
+| A manifest's file or directory name | The naming check in [`docs/VALIDATION.md`](docs/VALIDATION.md#manifest-naming) (needs Go) |
 
 Do not edit `*.enc.yaml` files or [`.sops.yaml`](.sops.yaml): they are encrypted placeholders that
 the bootstrap replaces. [`AGENTS.md`](AGENTS.md) explains where a manifest change belongs (a shared
