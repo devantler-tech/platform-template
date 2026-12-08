@@ -108,6 +108,48 @@ The cluster configuration lives under `k8s/*`:
     [recommended-labels policy](TEMPLATING.md#add-recommended-workload-labels-at-admission).
     Coroot needs none: it is part of the bases.
 
+### Files and ownership
+
+The tree covers the main paths. Paths marked template-owned are kept current in every instance by
+template-sync, so change them in the template. `.templatesyncignore` is the complete list of
+instance-owned paths, including exceptions inside template-owned folders, and each instance tailors
+them.
+
+```
+k8s/                    # All Kubernetes manifests
+  bases/                # Shared base resources (TEMPLATE-OWNED; never edit from an overlay)
+    bootstrap/          # Flux post-build substitution variables (base ConfigMap + SOPS secret)
+                        #   (its variables-base-* files are instance-owned)
+    infrastructure/     # Organized by resource type: controllers/, certificates/, gateway/,
+                        #   cluster-policies/, external-secrets/, alerts/, vault-*/ (OpenBao), etc.
+    apps/               # App deployments — whoami, homepage
+  components/           # Shared Kustomize components: HelmRelease defaults and drift detection
+                        #   (listed by every HelmRelease-owning kustomization), plus the
+                        #   opt-in profile transformations
+  providers/            # Provider-specific overlays (TEMPLATE-OWNED)
+    docker/             # Local/CI provider (e.g. disables SPIRE mutual auth)
+    hetzner/            # Production provider
+  clusters/             # Per-environment overlays
+    base/               # Cluster-level Flux Kustomization wiring (TEMPLATE-OWNED:
+                        #   bootstrap → infrastructure-controllers → infrastructure → apps)
+    local/              # Local cluster overlay (instance-owned bootstrap/variables-*)
+    prod/               # Production cluster overlay (instance-owned bootstrap/variables-*)
+talos-local/            # Talos machine config patches for Docker (local) — instance-owned
+talos/                  # Talos machine config patches for Hetzner (prod): cluster/, control-planes/, workers/ — instance-owned
+ksail.yaml              # KSail local cluster config (Talos + Docker, kustomizationFile: clusters/local) — instance-owned
+ksail.prod.yaml         # KSail production cluster config (Talos + Hetzner, kustomizationFile: clusters/prod) — instance-owned
+hosts                   # Host entries mapping *.platform.lan names to 127.0.0.1 for local access — instance-owned
+.sops.yaml              # SOPS encryption rules and Age public keys — instance-owned
+.releaserc              # semantic-release configuration
+docs/                   # Operator & disaster-recovery runbooks (TEMPLATE-OWNED) — ARCHITECTURE
+                        #   (component inventory, clusters, layout; the README links here instead
+                        #   of inlining it), BOOTSTRAP, TEMPLATING, TENANTS, node-autoscaling,
+                        #   oidc-kubectl, runtime-security, rwx-storage, secret-rotation,
+                        #   auto-vpa-migration
+  dr/                   # Disaster-recovery runbooks: README, runbook, restore-drill, alerting,
+                        #   crypto-custody, openbao, velero-cnpg
+```
+
 ### Kustomize overlay flow
 
 Each cluster environment references a provider overlay, which patches the shared base
