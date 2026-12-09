@@ -26,7 +26,7 @@ jobs:
       contents: write
       pull-requests: write
       id-token: write
-    uses: devantler-tech/.github/.github/workflows/template-sync.yaml@ea399e787e257e098f0bdd195baea3a15b940285 # v23.15.2
+    uses: devantler-tech/.github/.github/workflows/template-sync.yaml@cd8e7102307d071ca4c42852aecb21148b575e9f # v26.10.1
     with:
       source-repo-path: devantler-tech/platform-template
       # Push with the App token: GITHUB_TOKEN can never update workflow files, so a
