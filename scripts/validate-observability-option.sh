@@ -547,12 +547,22 @@ assert_platform_health_alert_contract() {
           .[0].metadata.annotations["kustomize.toolkit.fluxcd.io/substitute"] == "disabled" and
           (.[0].spec.jobTemplate.spec.template.spec as $pod |
             $pod.serviceAccountName == "platform-health-alert" and
+            $pod.automountServiceAccountToken == false and
             $pod.securityContext.runAsNonRoot == true and
             ($pod.containers | length == 1) and
             $pod.containers[0].securityContext.readOnlyRootFilesystem == true and
             $pod.containers[0].securityContext.allowPrivilegeEscalation == false and
             ($pod.containers[0].image | test("@sha256:[0-9a-f]{64}$")) and
             ($pod.containers[0].env // [] | map(.valueFrom // empty) | length == 0) and
+            ($pod.containers[0].volumeMounts | any(
+              . == {"name":"health-check-api","mountPath":"/var/run/secrets/kubernetes.io/serviceaccount","readOnly":true})) and
+            ([$pod.volumes[] | select(.projected != null)] == [{
+              "name":"health-check-api",
+              "projected":{"sources":[
+                {"serviceAccountToken":{"path":"token"}},
+                {"configMap":{"name":"kube-root-ca.crt","items":[{"key":"ca.crt","path":"ca.crt"}]}}
+              ]}
+            }]) and
             ([$pod.volumes[] | select(.secret != null) | .secret] == [{"secretName":"platform-health-alert-webhook","defaultMode":288}]) and
             # The pod must stay outside the heartbeat carve-out, so the namespace-wide
             # allow-coroot policy below selects it.

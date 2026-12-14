@@ -42,9 +42,8 @@ spec:
         spec:
           restartPolicy: Never
           serviceAccountName: platform-health-alert
-          # The check lists objects through the Kubernetes API, so it needs its
-          # token; its ClusterRole only lists the kinds it judges.
-          automountServiceAccountToken: true
+          # Only the API check receives the token and cluster CA.
+          automountServiceAccountToken: false
           securityContext:
             runAsNonRoot: true
             runAsUser: 65532
@@ -207,6 +206,9 @@ spec:
               volumeMounts:
                 - name: tmp
                   mountPath: /tmp
+                - name: health-check-api
+                  mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+                  readOnly: true
                 - name: webhook
                   mountPath: /etc/platform-health-alert
                   readOnly: true
@@ -220,6 +222,16 @@ spec:
           volumes:
             - name: tmp
               emptyDir: {}
+            - name: health-check-api
+              projected:
+                sources:
+                  - serviceAccountToken:
+                      path: token
+                  - configMap:
+                      name: kube-root-ca.crt
+                      items:
+                        - key: ca.crt
+                          path: ca.crt
             # 288 is 0440 written in decimal, so YAML 1.1 and 1.2 readers agree:
             # readable by root and the pod's fsGroup only.
             - name: webhook

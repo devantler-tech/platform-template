@@ -22,6 +22,7 @@ spec:
             app: vault-snapshot
         spec:
           serviceAccountName: vault-snapshot
+          automountServiceAccountToken: false
           restartPolicy: OnFailure
           securityContext:
             runAsNonRoot: true
@@ -38,6 +39,10 @@ spec:
                 readOnlyRootFilesystem: true
                 capabilities:
                   drop: ["ALL"]
+              volumeMounts:
+                - name: vault-auth-token
+                  mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+                  readOnly: true
               resources:
                 requests:
                   cpu: 50m
@@ -71,3 +76,9 @@ spec:
                   fi
 
                   echo "Vault is unsealed and healthy."
+          volumes:
+            - name: vault-auth-token
+              projected:
+                sources:
+                  - serviceAccountToken:
+                      path: token
