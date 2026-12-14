@@ -149,18 +149,20 @@ jobs:
 
       - name: ⚙️ Install tooling (ksail, sops, age, yq)
         env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           # ksail (release tarball — same method as cd.yaml)
-          curl -fsSL "https://github.com/devantler-tech/ksail/releases/download/v${KSAIL_VERSION}/ksail_${KSAIL_VERSION}_linux_amd64.tar.gz" -o /tmp/ksail.tar.gz
+          gh release download "v${KSAIL_VERSION}" --repo devantler-tech/ksail \
+            --pattern "ksail_${KSAIL_VERSION}_linux_amd64.tar.gz" --output /tmp/ksail.tar.gz --clobber
           tar -xzf /tmp/ksail.tar.gz -C /tmp
           sudo install /tmp/ksail /usr/local/bin/ksail
           ksail --version
           # sops + age (apt) and yq (preinstalled on ubuntu-latest)
           sudo apt-get update -qq && sudo apt-get install -y -qq age
           SOPS_VERSION=3.13.1
-          curl -fsSL "https://github.com/getsops/sops/releases/download/v${SOPS_VERSION}/sops-v${SOPS_VERSION}.linux.amd64" -o /tmp/sops
+          gh release download "v${SOPS_VERSION}" --repo getsops/sops \
+            --pattern "sops-v${SOPS_VERSION}.linux.amd64" --output /tmp/sops --clobber
           sudo install /tmp/sops /usr/local/bin/sops
           sops --version && age --version && yq --version
 
