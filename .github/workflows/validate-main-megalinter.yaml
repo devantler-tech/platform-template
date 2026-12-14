@@ -12,6 +12,6 @@ jobs:
     if: github.repository_id == '1258460624'
     permissions:
       contents: read
-    uses: devantler-tech/.github/.github/workflows/validate-megalinter.yaml@55fb81073fa1c8fc6b82abb403b63b72d54a723b # v26.12.7
+    uses: devantler-tech/.github/.github/workflows/validate-megalinter.yaml@de72737f1cbd271f4d42de5b883cf21f156d6036 # v26.12.8
     with:
       validate-workflow-queues: true
