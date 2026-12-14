@@ -704,13 +704,13 @@ spec:
                                         description: Reference to env resource
                                         properties:
                                           mapToVariables:
-                                            description: whether we shoud map to variables from resource
+                                            description: whether we should map to variables from resource
                                             type: boolean
                                           mount:
-                                            description: whether we shoud mount resource
+                                            description: whether we should mount resource
                                             type: boolean
                                           mountPath:
-                                            description: where we shoud mount resource
+                                            description: where we should mount resource
                                             type: string
                                           reference:
                                             description: |-
@@ -735,13 +735,13 @@ spec:
                                         description: Reference to env resource
                                         properties:
                                           mapToVariables:
-                                            description: whether we shoud map to variables from resource
+                                            description: whether we should map to variables from resource
                                             type: boolean
                                           mount:
-                                            description: whether we shoud mount resource
+                                            description: whether we should mount resource
                                             type: boolean
                                           mountPath:
-                                            description: where we shoud mount resource
+                                            description: where we should mount resource
                                             type: string
                                           reference:
                                             description: |-
@@ -1113,13 +1113,13 @@ spec:
                                             description: Reference to env resource
                                             properties:
                                               mapToVariables:
-                                                description: whether we shoud map to variables from resource
+                                                description: whether we should map to variables from resource
                                                 type: boolean
                                               mount:
-                                                description: whether we shoud mount resource
+                                                description: whether we should mount resource
                                                 type: boolean
                                               mountPath:
-                                                description: where we shoud mount resource
+                                                description: where we should mount resource
                                                 type: string
                                               reference:
                                                 description: |-
@@ -1144,13 +1144,13 @@ spec:
                                             description: Reference to env resource
                                             properties:
                                               mapToVariables:
-                                                description: whether we shoud map to variables from resource
+                                                description: whether we should map to variables from resource
                                                 type: boolean
                                               mount:
-                                                description: whether we shoud mount resource
+                                                description: whether we should mount resource
                                                 type: boolean
                                               mountPath:
-                                                description: where we shoud mount resource
+                                                description: where we should mount resource
                                                 type: string
                                               reference:
                                                 description: |-
@@ -2710,7 +2710,7 @@ spec:
                                   description: TCPSocket specifies an action involving a TCP port.
                                   properties:
                                     host:
-                                      description: 'Optional: Host name to connect to, defaults to the pod IP.'
+                                      description: "Optional: Host name to connect to, defaults to the pod IP."
                                       type: string
                                     port:
                                       anyOf:
@@ -4510,7 +4510,7 @@ spec:
                             description: TCPSocket specifies an action involving a TCP port.
                             properties:
                               host:
-                                description: 'Optional: Host name to connect to, defaults to the pod IP.'
+                                description: "Optional: Host name to connect to, defaults to the pod IP."
                                 type: string
                               port:
                                 anyOf:
@@ -5334,13 +5334,13 @@ spec:
                                         description: Reference to env resource
                                         properties:
                                           mapToVariables:
-                                            description: whether we shoud map to variables from resource
+                                            description: whether we should map to variables from resource
                                             type: boolean
                                           mount:
-                                            description: whether we shoud mount resource
+                                            description: whether we should mount resource
                                             type: boolean
                                           mountPath:
-                                            description: where we shoud mount resource
+                                            description: where we should mount resource
                                             type: string
                                           reference:
                                             description: |-
@@ -5365,13 +5365,13 @@ spec:
                                         description: Reference to env resource
                                         properties:
                                           mapToVariables:
-                                            description: whether we shoud map to variables from resource
+                                            description: whether we should map to variables from resource
                                             type: boolean
                                           mount:
-                                            description: whether we shoud mount resource
+                                            description: whether we should mount resource
                                             type: boolean
                                           mountPath:
-                                            description: where we shoud mount resource
+                                            description: where we should mount resource
                                             type: string
                                           reference:
                                             description: |-
@@ -5743,13 +5743,13 @@ spec:
                                             description: Reference to env resource
                                             properties:
                                               mapToVariables:
-                                                description: whether we shoud map to variables from resource
+                                                description: whether we should map to variables from resource
                                                 type: boolean
                                               mount:
-                                                description: whether we shoud mount resource
+                                                description: whether we should mount resource
                                                 type: boolean
                                               mountPath:
-                                                description: where we shoud mount resource
+                                                description: where we should mount resource
                                                 type: string
                                               reference:
                                                 description: |-
@@ -5774,13 +5774,13 @@ spec:
                                             description: Reference to env resource
                                             properties:
                                               mapToVariables:
-                                                description: whether we shoud map to variables from resource
+                                                description: whether we should map to variables from resource
                                                 type: boolean
                                               mount:
-                                                description: whether we shoud mount resource
+                                                description: whether we should mount resource
                                                 type: boolean
                                               mountPath:
-                                                description: where we shoud mount resource
+                                                description: where we should mount resource
                                                 type: string
                                               reference:
                                                 description: |-
@@ -7340,7 +7340,7 @@ spec:
                                   description: TCPSocket specifies an action involving a TCP port.
                                   properties:
                                     host:
-                                      description: 'Optional: Host name to connect to, defaults to the pod IP.'
+                                      description: "Optional: Host name to connect to, defaults to the pod IP."
                                       type: string
                                     port:
                                       anyOf:
@@ -8182,13 +8182,13 @@ spec:
                                         description: Reference to env resource
                                         properties:
                                           mapToVariables:
-                                            description: whether we shoud map to variables from resource
+                                            description: whether we should map to variables from resource
                                             type: boolean
                                           mount:
-                                            description: whether we shoud mount resource
+                                            description: whether we should mount resource
                                             type: boolean
                                           mountPath:
-                                            description: where we shoud mount resource
+                                            description: where we should mount resource
                                             type: string
                                           reference:
                                             description: |-
@@ -8213,13 +8213,13 @@ spec:
                                         description: Reference to env resource
                                         properties:
                                           mapToVariables:
-                                            description: whether we shoud map to variables from resource
+                                            description: whether we should map to variables from resource
                                             type: boolean
                                           mount:
-                                            description: whether we shoud mount resource
+                                            description: whether we should mount resource
                                             type: boolean
                                           mountPath:
-                                            description: where we shoud mount resource
+                                            description: where we should mount resource
                                             type: string
                                           reference:
                                             description: |-
@@ -8591,13 +8591,13 @@ spec:
                                             description: Reference to env resource
                                             properties:
                                               mapToVariables:
-                                                description: whether we shoud map to variables from resource
+                                                description: whether we should map to variables from resource
                                                 type: boolean
                                               mount:
-                                                description: whether we shoud mount resource
+                                                description: whether we should mount resource
                                                 type: boolean
                                               mountPath:
-                                                description: where we shoud mount resource
+                                                description: where we should mount resource
                                                 type: string
                                               reference:
                                                 description: |-
@@ -8622,13 +8622,13 @@ spec:
                                             description: Reference to env resource
                                             properties:
                                               mapToVariables:
-                                                description: whether we shoud map to variables from resource
+                                                description: whether we should map to variables from resource
                                                 type: boolean
                                               mount:
-                                                description: whether we shoud mount resource
+                                                description: whether we should mount resource
                                                 type: boolean
                                               mountPath:
-                                                description: where we shoud mount resource
+                                                description: where we should mount resource
                                                 type: string
                                               reference:
                                                 description: |-
@@ -10188,7 +10188,7 @@ spec:
                                   description: TCPSocket specifies an action involving a TCP port.
                                   properties:
                                     host:
-                                      description: 'Optional: Host name to connect to, defaults to the pod IP.'
+                                      description: "Optional: Host name to connect to, defaults to the pod IP."
                                       type: string
                                     port:
                                       anyOf:

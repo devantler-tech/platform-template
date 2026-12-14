@@ -1,3 +1,4 @@
+---
 version: 2
 # Instance-owned: an instance created from this template should list
 # `.github/dependabot.yml` in `.templatesyncignore` so template-sync never

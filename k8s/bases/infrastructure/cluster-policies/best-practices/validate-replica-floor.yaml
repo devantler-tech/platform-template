@@ -1,3 +1,4 @@
+---
 # Flags Deployments and StatefulSets running fewer than 2 replicas, so the
 # drain-safe maxUnavailable: 1 PodDisruptionBudgets (validate-pdb-drain-safe)
 # actually preserve availability: 2 replicas + topology spread (spread-pods)

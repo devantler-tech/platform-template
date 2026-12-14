@@ -1,0 +1,4 @@
+---
+FLAVOR_SUGGESTIONS: false
+BASH_SHFMT_ARGUMENTS: [-i, "2"]
+SPELL_CSPELL_ARGUMENTS: --no-show-suggestions

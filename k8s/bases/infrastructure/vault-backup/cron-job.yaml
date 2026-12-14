@@ -1,3 +1,4 @@
+---
 # Daily backup verification of OpenBao data. Vault data is persisted on a
 # PVC and backed up by Velero. This job logs vault health and seal status
 # for monitoring.

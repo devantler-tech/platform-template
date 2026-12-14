@@ -28,7 +28,7 @@ says how an instance that ran them migrates.
 ## Components
 
 | Component             | Role                                               | Persistence (prod) |
-| --------------------- | -------------------------------------------------- | ------------------ |
+|-----------------------|----------------------------------------------------|--------------------|
 | Coroot                | UI, incidents, service map, alert inspections      | PVC, 2 Gi          |
 | Coroot Prometheus     | Coroot's own metric store                          | PVC, 10 Gi         |
 | Coroot ClickHouse     | Logs, traces and profiles, 3 d retention           | PVC, 10 Gi         |
@@ -104,7 +104,7 @@ and ~10 min grace and connect it to Slack. The CronJob deliberately accepts only
 ## What is alerted, and what is not
 
 | Signal                                       | Where it shows                                |
-| -------------------------------------------- | --------------------------------------------- |
+|----------------------------------------------|-----------------------------------------------|
 | A workload misses its objectives             | Coroot incident → Slack                       |
 | Node, pod, memory, disk and restart health   | Coroot inspections, in the Coroot UI          |
 | A `Kustomization` fails to build or apply    | Flux `Alert` → Slack                          |
@@ -185,7 +185,7 @@ secret change. Slack side: create an incoming webhook for your alerts channel
 Slack integration, and copy its ping URL into `cluster_heartbeat_url`.
 
 | Env   | `alertmanager_webhook_url`      | `cluster_heartbeat_url`  |
-| ----- | ------------------------------- | ------------------------ |
+|-------|---------------------------------|--------------------------|
 | local | invalid URL (alerts stay local) | unset → invalid          |
 | prod  | Slack alerts-channel webhook    | cluster-monitor ping URL |
 

@@ -1,5 +1,6 @@
+---
 name: ✅ CI
-on:
+"on":
   pull_request:
     branches: [main]
   merge_group:
@@ -11,6 +12,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  megalinter:
+    name: MegaLinter
+    permissions:
+      contents: read
+    uses: devantler-tech/.github/.github/workflows/validate-megalinter.yaml@5c74ff69fd8b935ef3bfcca762ad28cab3213231 # v26.12.1
+
   validate-retired-links:
     if: github.repository == 'devantler-tech/platform-template'
     permissions:
@@ -159,7 +166,6 @@ jobs:
         if: always()
         run: ksail cluster delete || echo "⚠️ Cluster may not have been created"
 
-
   deploy-prod:
     name: 🚀 Deploy to Prod
     needs: [changes]
@@ -252,7 +258,7 @@ jobs:
         run: |
           # A missing admin@prod context means a malformed/incomplete kubeconfig,
           # not an unreachable cluster — surface that case distinctly.
-          if ! kubectl config get-contexts -o name | grep -qx 'admin@prod'; then
+          if ! contexts=$(kubectl config get-contexts -o name) || ! grep -Fxq 'admin@prod' <<<"$contexts"; then
             echo "::error::Restored kubeconfig has no 'admin@prod' context (ksail.prod.yaml's connection.context). KUBE_CONFIG looks malformed or incomplete — refresh it."
             exit 1
           fi
@@ -300,7 +306,7 @@ jobs:
           COSIGN_VERSION: "3.1.6"
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
         with:
-          cosign-release: 'v${{ env.COSIGN_VERSION }}'
+          cosign-release: "v${{ env.COSIGN_VERSION }}"
 
       - name: 🔐 Configure GHCR auth (cosign)
         # Pre-create ~/.docker/config.json so cosign + buildx imagetools resolve
@@ -359,7 +365,15 @@ jobs:
   ci-required-checks:
     name: CI - Required Checks
     runs-on: ubuntu-latest
-    needs: [changes, validate-naming, system-test, deploy-prod, validate-retired-links]
+    needs:
+      [
+        changes,
+        validate-naming,
+        system-test,
+        deploy-prod,
+        validate-retired-links,
+        megalinter,
+      ]
     if: always()
     permissions:
       actions: read
@@ -374,3 +388,4 @@ jobs:
             ${{ needs.system-test.result }}
             ${{ needs.deploy-prod.result }}
             ${{ needs.validate-retired-links.result }}
+            ${{ needs.megalinter.result == 'success' && 'success' || 'failure' }}

@@ -1,3 +1,4 @@
+---
 # Idempotent Job that initializes and configures OpenBao:
 #
 # Init containers:

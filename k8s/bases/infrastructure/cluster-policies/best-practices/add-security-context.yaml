@@ -1,3 +1,4 @@
+---
 # Mutates pods to apply security best-practices that kubescape checks:
 # - seccompProfile: RuntimeDefault (C-0055 Linux hardening) — pod + container
 # - allowPrivilegeEscalation: false (C-0016)

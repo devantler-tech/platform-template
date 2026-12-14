@@ -55,6 +55,8 @@ spec:
       - name: sys-kernel-tracing
         mountPath: /sys/kernel/tracing
     tetragon:
+      # The default export-stdout sidecar sends Tetragon JSON events to the
+      # pod's stdout. Coroot's node agent collects them with other container logs.
       # Resource requests promote the per-node agent DaemonSet out of
       # BestEffort QoS so it survives node memory pressure -- the same
       # lesson as the cilium-agent OOM cascade. Limits are intentionally
@@ -96,7 +98,3 @@ spec:
       prometheus:
         serviceMonitor:
           enabled: false
-    # The export-stdout sidecar is on by default (export.mode: stdout), so
-    # Tetragon's JSON events go to the pod's stdout -- where Coroot's node
-    # agent collects them with the other container logs, with no extra
-    # wiring.

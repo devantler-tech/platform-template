@@ -1,3 +1,4 @@
+---
 # Cluster-level dead-man's-switch. Every five minutes a pod pings the
 # per-cluster external heartbeat monitor. The monitor alerts out of band when
 # pings stop, covering the one failure that in-cluster alerting cannot report:

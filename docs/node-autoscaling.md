@@ -11,7 +11,7 @@ KSail natively installs and manages the Cluster Autoscaler when
 
 ## Architecture
 
-```
+```text
 KSail (static baseline)
 ├── 3 control planes (cx33, 4 vCPU / 8 GB, never autoscaled)
 └── 4 static workers (cx33, 4 vCPU / 8 GB, guaranteed minimum, Longhorn storage nodes)
@@ -80,17 +80,17 @@ spec:
             max: 2
 ```
 
-| Field | Default | Description |
-|-------|---------|-------------|
-| `enabled` | `false` | Enable/disable node autoscaling |
-| `expander` | `LeastWaste` | Node selection strategy: `Price`, `LeastWaste`, `LeastNodes`, `Random` |
-| `maxNodesTotal` | `0` (unlimited) | Hard ceiling on total cluster nodes (all types) |
-| `scaleDownUnneededTime` | `10m` | Time before an underutilized node is eligible for removal |
-| `pools[].name` | — | DNS-1123 pool identifier |
-| `pools[].serverType` | — | Hetzner server type (e.g., `cx23`, `cx33`) |
-| `pools[].location` | — | Hetzner datacenter (e.g., `fsn1`) |
-| `pools[].min` | — | Minimum nodes in pool |
-| `pools[].max` | — | Maximum nodes in pool |
+| Field                   | Default         | Description                                                            |
+|-------------------------|-----------------|------------------------------------------------------------------------|
+| `enabled`               | `false`         | Enable/disable node autoscaling                                        |
+| `expander`              | `LeastWaste`    | Node selection strategy: `Price`, `LeastWaste`, `LeastNodes`, `Random` |
+| `maxNodesTotal`         | `0` (unlimited) | Hard ceiling on total cluster nodes (all types)                        |
+| `scaleDownUnneededTime` | `10m`           | Time before an underutilized node is eligible for removal              |
+| `pools[].name`          | —               | DNS-1123 pool identifier                                               |
+| `pools[].serverType`    | —               | Hetzner server type (e.g., `cx23`, `cx33`)                             |
+| `pools[].location`      | —               | Hetzner datacenter (e.g., `fsn1`)                                      |
+| `pools[].min`           | —               | Minimum nodes in pool                                                  |
+| `pools[].max`           | —               | Maximum nodes in pool                                                  |
 
 ### Cost guardrails
 

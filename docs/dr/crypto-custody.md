@@ -15,15 +15,15 @@ and [openbao.md](openbao.md) (OpenBao-specific DR).
 
 ## The roots of trust at a glance
 
-| Root of trust              | Used to…                                                           | If a copy leaks                                              | If all copies are lost                                            |
-| -------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------ | ----------------------------------------------------------------- |
-| **SOPS Age private keys**  | decrypt every `*.enc.yaml` in this repo (per-env)                  | decrypt all committed secrets — rotate underlying values     | re-encrypt every `*.enc.yaml` with a new recipient                |
-| **Talos cluster PKI**      | issue node certs, sign kubelet/etcd identities, bootstrap workers  | impersonate any cluster component                            | full cluster rebuild — re-runs of `ksail cluster create`          |
-| **OpenBao unseal key**     | decrypt the OpenBao master key (which encrypts every KV entry)     | unseal OpenBao and read every secret                         | if a Velero snapshot still contains the `openbao-unseal` Secret, restore it (see [openbao.md](openbao.md) scenarios); if every copy is gone, re-initialize OpenBao and re-seed the KV (existing encrypted data is unrecoverable) |
-| **OpenBao root token**     | bypass every OpenBao policy                                        | full control of OpenBao                                      | re-mint with the unseal key (`bao operator generate-root`); if both are gone, re-initialize OpenBao |
-| **cosign signing identity**| sign the platform OCI artifact published to GHCR                   | publish artifacts the cluster will trust as ours             | re-sign on next CI run (no on-disk key — see below)               |
-| **Hetzner Cloud token**    | provision / destroy nodes; reconfigure Cloud LB and firewall       | destroy infrastructure; pivot via the LB                     | mint a new one in the Hetzner console; rotate `HCLOUD_TOKEN`      |
-| **Cloudflare API token**   | manage DNS for the platform domain                                 | redirect prod traffic; mint Origin CA certs                  | mint a new one in the Cloudflare dashboard                        |
+| Root of trust               | Used to…                                                          | If a copy leaks                                          | If all copies are lost                                                                                                                                                                                                           |
+|-----------------------------|-------------------------------------------------------------------|----------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **SOPS Age private keys**   | decrypt every `*.enc.yaml` in this repo (per-env)                 | decrypt all committed secrets — rotate underlying values | re-encrypt every `*.enc.yaml` with a new recipient                                                                                                                                                                               |
+| **Talos cluster PKI**       | issue node certs, sign kubelet/etcd identities, bootstrap workers | impersonate any cluster component                        | full cluster rebuild — re-runs of `ksail cluster create`                                                                                                                                                                         |
+| **OpenBao unseal key**      | decrypt the OpenBao master key (which encrypts every KV entry)    | unseal OpenBao and read every secret                     | if a Velero snapshot still contains the `openbao-unseal` Secret, restore it (see [openbao.md](openbao.md) scenarios); if every copy is gone, re-initialize OpenBao and re-seed the KV (existing encrypted data is unrecoverable) |
+| **OpenBao root token**      | bypass every OpenBao policy                                       | full control of OpenBao                                  | re-mint with the unseal key (`bao operator generate-root`); if both are gone, re-initialize OpenBao                                                                                                                              |
+| **cosign signing identity** | sign the platform OCI artifact published to GHCR                  | publish artifacts the cluster will trust as ours         | re-sign on next CI run (no on-disk key — see below)                                                                                                                                                                              |
+| **Hetzner Cloud token**     | provision / destroy nodes; reconfigure Cloud LB and firewall      | destroy infrastructure; pivot via the LB                 | mint a new one in the Hetzner console; rotate `HCLOUD_TOKEN`                                                                                                                                                                     |
+| **Cloudflare API token**    | manage DNS for the platform domain                                | redirect prod traffic; mint Origin CA certs              | mint a new one in the Cloudflare dashboard                                                                                                                                                                                       |
 
 The rest of this document walks each row in detail.
 
@@ -43,7 +43,7 @@ public half of the Age key it generates (one instance key, used for every rule):
 
 ```text
 # .sops.yaml (after bootstrap) — every creation_rule shares one recipient:
-age1example…yourgeneratedpublickey   — all *.enc.yaml in this repo
+<INSTANCE_AGE_PUBLIC_KEY>   — all *.enc.yaml in this repo
 ```
 
 You can add more recipients (e.g. a second, hardware-backed key for cold backup)
@@ -118,7 +118,7 @@ can:
 
 So the talosconfig is functionally equivalent to root on every node.
 
-### Custody recommendations
+### Talosconfig custody
 
 The talosconfig is **regenerable** as long as the cluster exists — `ksail`
 re-derives it from the cluster's running PKI on demand. So the custody

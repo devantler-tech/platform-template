@@ -1,3 +1,4 @@
+---
 # Cilium WireGuard transparent encryption (encryption.type: wireguard).
 # Tunnels VXLAN-encapsulated pod traffic between nodes through cilium_wg0.
 # Default port is UDP 51871; Talos's NetworkDefaultActionConfig: block

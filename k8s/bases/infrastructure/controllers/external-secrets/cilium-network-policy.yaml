@@ -1,3 +1,4 @@
+---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -9,7 +10,7 @@ spec:
     # Webhook validation requests from the kube-apiserver and
     # cert-controller → webhook TLS certificate provisioning.
     # The API server source address varies by CNI path (direct,
-    # SNAT'd via host, or coming from another node), so we allow
+    # translated by the host, or coming from another node), so we allow
     # the three Cilium-managed entities the API server may appear as.
     - fromEntities:
         - kube-apiserver

@@ -1,3 +1,4 @@
+---
 # Validates that pods in non-infrastructure namespaces do not use
 # host-level access (hostPath, hostNetwork, hostPID, hostIPC).
 #

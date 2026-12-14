@@ -111,16 +111,16 @@ produced by that trusted workflow are ever reconciled onto the cluster.
 
 Add `k8s/bases/apps/<tenant>/` with:
 
-| File | Purpose |
-|---|---|
-| `kustomization.yaml` | Kustomize entrypoint listing the resources in this directory |
-| `namespace.yaml` | Namespace, `pod-security.kubernetes.io/enforce: restricted` |
-| `service-account.yaml` | SA with `automountServiceAccountToken: false` + `imagePullSecrets: [ghcr-auth]` |
-| `role-binding.yaml` | Binds the SA to the `edit` ClusterRole in the namespace |
+| File                         | Purpose                                                                                        |
+|------------------------------|------------------------------------------------------------------------------------------------|
+| `kustomization.yaml`         | Kustomize entrypoint listing the resources in this directory                                   |
+| `namespace.yaml`             | Namespace, `pod-security.kubernetes.io/enforce: restricted`                                    |
+| `service-account.yaml`       | SA with `automountServiceAccountToken: false` + `imagePullSecrets: [ghcr-auth]`                |
+| `role-binding.yaml`          | Binds the SA to the `edit` ClusterRole in the namespace                                        |
 | `cilium-network-policy.yaml` | Cilium policy: ingress from the Gateway on the app port; egress DNS (+ CNPG/metrics if needed) |
-| `secret-ghcr-auth.enc.yaml` | SOPS-encrypted registry pull secret (`ghcr-auth`) |
-| `oci-repository.yaml` | `OCIRepository` (semver `>=1.0.0`, cosign `verify`) |
-| `flux-kustomization.yaml` | Flux `Kustomization` (prune, `serviceAccountName: <tenant>`) |
+| `secret-ghcr-auth.enc.yaml`  | SOPS-encrypted registry pull secret (`ghcr-auth`)                                              |
+| `oci-repository.yaml`        | `OCIRepository` (semver `>=1.0.0`, cosign `verify`)                                            |
+| `flux-kustomization.yaml`    | Flux `Kustomization` (prune, `serviceAccountName: <tenant>`)                                   |
 
 In `oci-repository.yaml`, set the `name`/`namespace`/`url`
 (`oci://ghcr.io/<owner>/<tenant>/manifests`) and keep the `verify` block pointing at

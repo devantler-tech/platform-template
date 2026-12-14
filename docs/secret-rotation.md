@@ -30,11 +30,11 @@ The platform uses a **hybrid SOPS + OpenBao** model:
 
 ### Secret categories
 
-| Category | Source | Example | Mechanism |
-|----------|--------|---------|-----------|
-| Randomly-generatable | ESO password generator | DB passwords, OIDC client secrets | Generator → PushSecret → OpenBao → ExternalSecret |
-| Externally-sourced | SOPS-encrypted Git | API tokens, service credentials | SOPS → PushSecret → OpenBao → ExternalSecret |
-| Bootstrap-critical | SOPS + Flux substitution | Hetzner Cloud token | SOPS → Flux `postBuild` → inline K8s Secret |
+| Category             | Source                   | Example                           | Mechanism                                         |
+|----------------------|--------------------------|-----------------------------------|---------------------------------------------------|
+| Randomly-generatable | ESO password generator   | DB passwords, OIDC client secrets | Generator → PushSecret → OpenBao → ExternalSecret |
+| Externally-sourced   | SOPS-encrypted Git       | API tokens, service credentials   | SOPS → PushSecret → OpenBao → ExternalSecret      |
+| Bootstrap-critical   | SOPS + Flux substitution | Hetzner Cloud token               | SOPS → Flux `postBuild` → inline K8s Secret       |
 
 ### First-time vault setup (after cluster creation)
 
@@ -93,13 +93,13 @@ and reuses the prior state, keeping generator output **stable** across reconcile
 
 ### Feasibility by secret class
 
-| Class | Examples | OpenBao-native fit | Plan |
-| --- | --- | --- | --- |
-| **Database creds** | app DB user (MySQL/Postgres), cache user | ✅ **Database engine, static roles** | Phase 1–2 below |
-| **Internal random** | oauth2-proxy cookie secret | ❌ no native engine | Migrate consumer to OpenBao, rotate via scheduled Job; no shared party → only forces re-login |
-| **Shared OIDC** | `dex_client_secret`, `flux_web_client_secret` | ❌ no native engine | Unify Dex + clients on OpenBao first; coordinated rotation (short consumer refresh) to avoid auth-mismatch skew |
-| **Provider tokens** | Cloudflare, Hetzner, GitHub, R2 | ❌ external system-of-record | Scheduled job calling the provider API → write OpenBao; mostly out of scope |
-| **Roots** | SOPS Age key, OpenBao unseal/root | ❌ | Manual runbook + calendar reminder |
+| Class               | Examples                                      | OpenBao-native fit                | Plan                                                                                                            |
+|---------------------|-----------------------------------------------|-----------------------------------|-----------------------------------------------------------------------------------------------------------------|
+| **Database creds**  | app DB user (MySQL/Postgres), cache user      | **Database engine, static roles** | Phase 1–2 below                                                                                                 |
+| **Internal random** | oauth2-proxy cookie secret                    | No native engine                  | Migrate consumer to OpenBao, rotate via scheduled Job; no shared party → only forces re-login                   |
+| **Shared OIDC**     | `dex_client_secret`, `flux_web_client_secret` | No native engine                  | Unify Dex + clients on OpenBao first; coordinated rotation (short consumer refresh) to avoid auth-mismatch skew |
+| **Provider tokens** | Cloudflare, Hetzner, GitHub, R2               | External system of record         | Scheduled job calling the provider API → write OpenBao; mostly out of scope                                     |
+| **Roots**           | SOPS Age key, OpenBao unseal/root             | Manual rotation                   | Manual runbook + calendar reminder                                                                              |
 
 ### OpenBao-native rotation (chosen mechanism)
 

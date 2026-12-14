@@ -1,3 +1,4 @@
+---
 name: 🏷️ Validate Naming Conventions
 
 # Instance-side delivery of the naming gate. The template repo runs the gate as
@@ -7,7 +8,7 @@ name: 🏷️ Validate Naming Conventions
 # the gate as its ci.yaml diverges. It is skipped in the template repo itself
 # to avoid duplicating the required ci.yaml job there.
 
-on:
+"on":
   pull_request:
     paths:
       - "k8s/**"

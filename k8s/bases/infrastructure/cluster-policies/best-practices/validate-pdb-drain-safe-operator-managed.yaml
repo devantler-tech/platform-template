@@ -1,3 +1,4 @@
+---
 # The consumer exclusion for the shared catalog's validate-pdb-drain-safe
 # (devantler-tech/kyverno-policies, pinned in ../kustomization.yaml). The
 # catalog policy audits every PodDisruptionBudget that sets minAvailable; it

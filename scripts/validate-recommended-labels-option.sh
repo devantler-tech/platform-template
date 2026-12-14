@@ -244,21 +244,21 @@ baseline="${tmp_dir}/docker-recommended-labels.yaml"
 for mutation in background broad-kind overwrite-label missing-exclusion missing-name-guard; do
   mutated="${tmp_dir}/mutated-${mutation}.yaml"
   case "${mutation}" in
-    background)
-      expression='(select(.kind == "ClusterPolicy" and .metadata.name == "add-recommended-labels").spec.background) = true'
-      ;;
-    broad-kind)
-      expression='(select(.kind == "ClusterPolicy" and .metadata.name == "add-recommended-labels").spec.rules[0].match.any[0].resources.kinds[0]) = "Deployment"'
-      ;;
-    overwrite-label)
-      expression='(select(.kind == "ClusterPolicy" and .metadata.name == "add-recommended-labels").spec.rules[0].mutate.patchStrategicMerge.metadata.labels) = {"app": "{{ request.object.metadata.name || \u0027\u0027 }}"}'
-      ;;
-    missing-exclusion)
-      expression='del(select(.kind == "ClusterPolicy" and .metadata.name == "add-recommended-labels").spec.rules[0].exclude)'
-      ;;
-    missing-name-guard)
-      expression='del(select(.kind == "ClusterPolicy" and .metadata.name == "add-recommended-labels").spec.rules[0].preconditions.all[1])'
-      ;;
+  background)
+    expression='(select(.kind == "ClusterPolicy" and .metadata.name == "add-recommended-labels").spec.background) = true'
+    ;;
+  broad-kind)
+    expression='(select(.kind == "ClusterPolicy" and .metadata.name == "add-recommended-labels").spec.rules[0].match.any[0].resources.kinds[0]) = "Deployment"'
+    ;;
+  overwrite-label)
+    expression='(select(.kind == "ClusterPolicy" and .metadata.name == "add-recommended-labels").spec.rules[0].mutate.patchStrategicMerge.metadata.labels) = {"app": "{{ request.object.metadata.name || \u0027\u0027 }}"}'
+    ;;
+  missing-exclusion)
+    expression='del(select(.kind == "ClusterPolicy" and .metadata.name == "add-recommended-labels").spec.rules[0].exclude)'
+    ;;
+  missing-name-guard)
+    expression='del(select(.kind == "ClusterPolicy" and .metadata.name == "add-recommended-labels").spec.rules[0].preconditions.all[1])'
+    ;;
   esac
   yq eval-all "${expression}" "${baseline}" >"${mutated}"
   if assert_policy_contract "${mutated}"; then

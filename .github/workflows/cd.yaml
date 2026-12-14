@@ -1,9 +1,10 @@
+---
 name: 🚀 CD
 
-on:
+"on":
   push:
     tags:
-      - 'v*'
+      - "v*"
 
 permissions: {}
 
@@ -152,7 +153,7 @@ jobs:
           COSIGN_VERSION: "3.1.6"
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
         with:
-          cosign-release: 'v${{ env.COSIGN_VERSION }}'
+          cosign-release: "v${{ env.COSIGN_VERSION }}"
 
       - name: 🔐 Configure GHCR auth (cosign + buildx + syft)
         # Pre-create ~/.docker/config.json instead of `cosign login` /
@@ -238,7 +239,7 @@ jobs:
           image: ghcr.io/${{ github.repository }}/manifests@${{ steps.cosign-sign.outputs.digest }}
           format: cyclonedx-json
           output-file: sbom.cdx.json
-          syft-version: 'v${{ env.SYFT_VERSION }}'
+          syft-version: "v${{ env.SYFT_VERSION }}"
           upload-artifact: false
 
       - name: 🪪 Attest SBOM (Sigstore via cosign keyless)

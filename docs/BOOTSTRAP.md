@@ -29,15 +29,15 @@ it some GitHub configuration and one GitHub App; it does the rest:
 
 ### External accounts
 
-| Account | Used for | Notes |
-|---|---|---|
-| **Hetzner Cloud** | The cluster’s infrastructure + a managed Cloud Load Balancer for ingress | Create a project; mint a read/write API token. |
-| **Cloudflare** | DNS for your domain (apex + wildcard → the load balancer) and Origin CA | Your domain’s zone must be on Cloudflare; mint a scoped API token. |
-| **Cloudflare R2** (or any S3-compatible object store) | Off-cluster backup target for Velero + CloudNativePG | An R2 bucket + an access key pair. Optional but strongly recommended. |
-| **GitHub App for cluster SSO** | Dex’s GitHub OIDC connector — lets you log in to platform UIs and `kubectl` with GitHub | A *second*, separate App from the bootstrap App below (this one is the cluster’s identity provider). |
-| **GitHub App for the bootstrap** | Lets the workflow write `prod` environment secrets back | See [Install the bootstrap GitHub App](#1-install-the-bootstrap-github-app). |
-| **GHCR (GitHub Container Registry)** | Hosts the published OCI manifest artifact | A token with `packages: read/write`. |
-| **An external heartbeat monitor** ([healthchecks.io](https://healthchecks.io)) | Dead-man’s-switch so you’re notified if the whole cluster goes dark | One check with a five-minute period. Required for a `prod` bootstrap; see [`docs/dr/alerting.md`](dr/alerting.md). |
+| Account                                                                        | Used for                                                                                | Notes                                                                                                              |
+|--------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------|
+| **Hetzner Cloud**                                                              | The cluster’s infrastructure + a managed Cloud Load Balancer for ingress                | Create a project; mint a read/write API token.                                                                     |
+| **Cloudflare**                                                                 | DNS for your domain (apex + wildcard → the load balancer) and Origin CA                 | Your domain’s zone must be on Cloudflare; mint a scoped API token.                                                 |
+| **Cloudflare R2** (or any S3-compatible object store)                          | Off-cluster backup target for Velero + CloudNativePG                                    | An R2 bucket + an access key pair. Optional but strongly recommended.                                              |
+| **GitHub App for cluster SSO**                                                 | Dex’s GitHub OIDC connector — lets you log in to platform UIs and `kubectl` with GitHub | A *second*, separate App from the bootstrap App below (this one is the cluster’s identity provider).               |
+| **GitHub App for the bootstrap**                                               | Lets the workflow write `prod` environment secrets back                                 | See [Install the bootstrap GitHub App](#1-install-the-bootstrap-github-app).                                       |
+| **GHCR (GitHub Container Registry)**                                           | Hosts the published OCI manifest artifact                                               | A token with `packages: read/write`.                                                                               |
+| **An external heartbeat monitor** ([healthchecks.io](https://healthchecks.io)) | Dead-man’s-switch so you’re notified if the whole cluster goes dark                     | One check with a five-minute period. Required for a `prod` bootstrap; see [`docs/dr/alerting.md`](dr/alerting.md). |
 
 > **You do not need to install SOPS, Age, KSail, or Talos locally to bootstrap.**
 > The workflow installs its own tooling on the runner. You only need them for
@@ -130,39 +130,39 @@ Set these in your **new instance repository** under *Settings → Secrets and va
 
 ### GitHub Variables (non-secret)
 
-| Variable | What it is | Where to get it |
-|---|---|---|
-| `DOMAIN` | The platform’s base hostname; services are exposed at `<svc>.<DOMAIN>` (e.g. `platform.example.com`) | You choose it — a subdomain of your Cloudflare zone. |
-| `CLOUDFLARE_ZONE` | The Cloudflare zone the domain lives in (e.g. `example.com`) | Cloudflare dashboard → your domain. |
-| `CLOUDFLARE_ACCOUNT_ID` | Your Cloudflare account ID (used to build the R2 S3 endpoint) | Cloudflare dashboard → account home → **Account ID**. |
-| `ADMIN_EMAIL` | Operator email; used for Let’s Encrypt registration and the cluster’s read-only OIDC RBAC subject (e.g. `admin@example.com`) | You choose it. |
-| `HETZNER_LOCATION` | Primary Hetzner datacenter: `fsn1`, `nbg1`, or `hel1` (required for a `prod` bootstrap) | [Hetzner locations](https://docs.hetzner.com/cloud/general/locations/). |
-| `SSO_GITHUB_APP_CLIENT_ID` | **Client ID** of the *cluster SSO* GitHub App (Dex’s GitHub connector) | The SSO App’s settings page. |
-| `R2_BUCKET` | Backup bucket name (optional; defaults to `platform-backups`) | Cloudflare R2 → your bucket. |
-| `APP_ID` | App ID of the **bootstrap** GitHub App (see prerequisites) | The bootstrap App’s settings page. |
+| Variable                   | What it is                                                                                                                   | Where to get it                                                         |
+|----------------------------|------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------|
+| `DOMAIN`                   | The platform’s base hostname; services are exposed at `<svc>.<DOMAIN>` (e.g. `platform.example.com`)                         | You choose it — a subdomain of your Cloudflare zone.                    |
+| `CLOUDFLARE_ZONE`          | The Cloudflare zone the domain lives in (e.g. `example.com`)                                                                 | Cloudflare dashboard → your domain.                                     |
+| `CLOUDFLARE_ACCOUNT_ID`    | Your Cloudflare account ID (used to build the R2 S3 endpoint)                                                                | Cloudflare dashboard → account home → **Account ID**.                   |
+| `ADMIN_EMAIL`              | Operator email; used for Let’s Encrypt registration and the cluster’s read-only OIDC RBAC subject (e.g. `admin@example.com`) | You choose it.                                                          |
+| `HETZNER_LOCATION`         | Primary Hetzner datacenter: `fsn1`, `nbg1`, or `hel1` (required for a `prod` bootstrap)                                      | [Hetzner locations](https://docs.hetzner.com/cloud/general/locations/). |
+| `SSO_GITHUB_APP_CLIENT_ID` | **Client ID** of the *cluster SSO* GitHub App (Dex’s GitHub connector)                                                       | The SSO App’s settings page.                                            |
+| `R2_BUCKET`                | Backup bucket name (optional; defaults to `platform-backups`)                                                                | Cloudflare R2 → your bucket.                                            |
+| `APP_ID`                   | App ID of the **bootstrap** GitHub App (see prerequisites)                                                                   | The bootstrap App’s settings page.                                      |
 
 ### GitHub Secrets
 
-| Secret | What it is | Where to get it |
-|---|---|---|
-| `HCLOUD_TOKEN` | Hetzner Cloud API token (read/write) — provisions nodes, LB, network | Hetzner console → project → **Security → API tokens**. |
-| `GHCR_TOKEN` | GHCR token with `packages: read/write` — push/pull the OCI manifest | GitHub → *Settings → Developer settings → Tokens* (classic with `write:packages`, or a fine-grained PAT). |
-| `CLOUDFLARE_API_TOKEN` | Cloudflare API token — DNS edit for the zone (+ Origin CA if used) | Cloudflare → **My Profile → API Tokens**. Scope to the zone’s DNS. |
-| `R2_ACCESS_KEY_ID` | R2 (S3) access key ID for backups | Cloudflare R2 → **Manage R2 API Tokens**. |
-| `R2_SECRET_ACCESS_KEY` | R2 (S3) secret access key for backups | Same place as the access key ID. |
-| `ALERTMANAGER_WEBHOOK_URL` | Slack incoming webhook for Coroot incident and Flux failure notifications | Slack’s incoming-webhook setup for your alerts channel. |
-| `CLUSTER_HEARTBEAT_URL` | Ping URL for the cluster heartbeat, the one off-cluster dead-man signal (required for a `prod` bootstrap) | A canonical `https://hc-ping.com/<lowercase-uuid>` check ping URL from healthchecks.io. |
-| `SSO_GITHUB_APP_CLIENT_SECRET` | **Client secret** of the *cluster SSO* GitHub App (Dex’s GitHub connector) | The SSO App’s settings page (generate a client secret). |
-| `APP_PRIVATE_KEY` | Private key (`.pem`) of the **bootstrap** GitHub App | Generated when you created the bootstrap App. |
+| Secret                         | What it is                                                                                                | Where to get it                                                                                           |
+|--------------------------------|-----------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------|
+| `HCLOUD_TOKEN`                 | Hetzner Cloud API token (read/write) — provisions nodes, LB, network                                      | Hetzner console → project → **Security → API tokens**.                                                    |
+| `GHCR_TOKEN`                   | GHCR token with `packages: read/write` — push/pull the OCI manifest                                       | GitHub → *Settings → Developer settings → Tokens* (classic with `write:packages`, or a fine-grained PAT). |
+| `CLOUDFLARE_API_TOKEN`         | Cloudflare API token — DNS edit for the zone (+ Origin CA if used)                                        | Cloudflare → **My Profile → API Tokens**. Scope to the zone’s DNS.                                        |
+| `R2_ACCESS_KEY_ID`             | R2 (S3) access key ID for backups                                                                         | Cloudflare R2 → **Manage R2 API Tokens**.                                                                 |
+| `R2_SECRET_ACCESS_KEY`         | R2 (S3) secret access key for backups                                                                     | Same place as the access key ID.                                                                          |
+| `ALERTMANAGER_WEBHOOK_URL`     | Slack incoming webhook for Coroot incident and Flux failure notifications                                 | Slack’s incoming-webhook setup for your alerts channel.                                                   |
+| `CLUSTER_HEARTBEAT_URL`        | Ping URL for the cluster heartbeat, the one off-cluster dead-man signal (required for a `prod` bootstrap) | A canonical `https://hc-ping.com/<lowercase-uuid>` check ping URL from healthchecks.io.                   |
+| `SSO_GITHUB_APP_CLIENT_SECRET` | **Client secret** of the *cluster SSO* GitHub App (Dex’s GitHub connector)                                | The SSO App’s settings page (generate a client secret).                                                   |
+| `APP_PRIVATE_KEY`              | Private key (`.pem`) of the **bootstrap** GitHub App                                                      | Generated when you created the bootstrap App.                                                             |
 
 ### Auto-generated by the bootstrap — you never set these
 
-| Secret | Scope | What it is |
-|---|---|---|
-| `SOPS_AGE_KEY` | `prod` environment **and** repo-level | The Age private key the workflow generates; the repo-level copy lets CI decrypt for validation/system-tests. |
-| `KUBE_CONFIG` | `prod` environment | The kubeconfig produced by `ksail cluster create`. |
-| `TALOS_CONFIG` | `prod` environment | The talosconfig produced by `ksail cluster create`. |
-| Internal OIDC / cookie secrets | encrypted in-repo | `dex_client_secret`, `flux_web_client_secret`, `oauth2_proxy_cookie_secret` are random-generated and encrypted into the committed `*.enc.yaml`. |
+| Secret                         | Scope                                 | What it is                                                                                                                                      |
+|--------------------------------|---------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------|
+| `SOPS_AGE_KEY`                 | `prod` environment **and** repo-level | The Age private key the workflow generates; the repo-level copy lets CI decrypt for validation/system-tests.                                    |
+| `KUBE_CONFIG`                  | `prod` environment                    | The kubeconfig produced by `ksail cluster create`.                                                                                              |
+| `TALOS_CONFIG`                 | `prod` environment                    | The talosconfig produced by `ksail cluster create`.                                                                                             |
+| Internal OIDC / cookie secrets | encrypted in-repo                     | `dex_client_secret`, `flux_web_client_secret`, `oauth2_proxy_cookie_secret` are random-generated and encrypted into the committed `*.enc.yaml`. |
 
 ---
 

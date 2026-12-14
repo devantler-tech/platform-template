@@ -1,3 +1,4 @@
+---
 name: 🌱 Bootstrap
 
 # One-shot, fully-automated bootstrap for a NEW instance of this template.
@@ -28,7 +29,7 @@ name: 🌱 Bootstrap
 #   GitHub reserves the GITHUB_ prefix for Variables and Secrets, so the SSO
 #   App's credentials carry an SSO_ prefix.
 
-on:
+"on":
   workflow_dispatch:
     inputs:
       environment:

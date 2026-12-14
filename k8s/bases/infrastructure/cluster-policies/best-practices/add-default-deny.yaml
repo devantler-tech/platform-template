@@ -1,3 +1,4 @@
+---
 # Generates a default-deny CiliumNetworkPolicy and a DNS-allow policy
 # in every namespace. This ensures zero-trust networking by default —
 # workloads must explicitly allow the traffic they need.
