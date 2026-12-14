@@ -16,7 +16,7 @@ spec:
       sourceRef:
         kind: HelmRepository
         name: openbao
-  # https://github.com/openbao/openbao-helm/blob/main/values.yaml
+  # https://github.com/openbao/openbao-helm/blob/main/charts/openbao/values.yaml
   values:
     server:
       enabled: true

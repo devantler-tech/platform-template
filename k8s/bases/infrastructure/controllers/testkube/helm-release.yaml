@@ -18,5 +18,5 @@ spec:
       sourceRef:
         kind: HelmRepository
         name: testkube
-  # https://github.com/kubeshop/helm-charts/blob/develop/charts/testkube/values.yaml
+  # https://github.com/kubeshop/helm-charts/blob/main/charts/testkube/values.yaml
   values: {}

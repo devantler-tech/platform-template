@@ -262,7 +262,9 @@ assert_coroot_heartbeat_contract() {
   heartbeat_count="$(resource_count "${rendered_path}" CronJob observability cluster-heartbeat)"
   cronjob_contract="$(
     yq eval-all -o=json '.' "${rendered_path}" |
-      jq -s --arg source_image "${source_image}" '[.[] |
+      jq -L "${repo_root}/scripts" -s --arg source_image "${source_image}" '
+        include "heartbeat";
+        [.[] |
         select(.kind == "CronJob" and .metadata.namespace == "observability" and .metadata.name == "cluster-heartbeat") |
         select(.spec.schedule == "*/5 * * * *") |
         select(.spec.concurrencyPolicy == "Forbid") |
@@ -281,17 +283,7 @@ assert_coroot_heartbeat_contract() {
         $pod.containers[0] as $container |
         select($container.name == "heartbeat") |
         select($container.image == $source_image) |
-        select($container.command == [
-          "/bin/sh",
-          "-c"
-        ]) |
-        select($container.args == [
-          "printf '\''url = \"%s\"\\n'\'' \"$HEARTBEAT_URL\" | curl --config - -sf --max-time 10 --retry 3 --retry-delay 2 --retry-all-errors --retry-connrefused || true"
-        ]) |
-        select($container.env == [{
-          "name":"HEARTBEAT_URL",
-          "valueFrom":{"secretKeyRef":{"name":"cluster-heartbeat","key":"url"}}
-        }]) |
+        select($container | has_heartbeat_command) |
         select($container.securityContext.allowPrivilegeEscalation == false) |
         select($container.securityContext.readOnlyRootFilesystem == true) |
         select($container.securityContext.runAsNonRoot == true and $container.securityContext.runAsUser == 65532 and $container.securityContext.runAsGroup == 65532) |
@@ -403,17 +395,12 @@ assert_coroot_heartbeat_substitution() {
 
   cronjob_matches="$(
     yq eval-all -o=json '.' "${substituted_path}" |
-      jq -s --arg heartbeat_url "${heartbeat_url}" '[.[] |
+      jq -L "${repo_root}/scripts" -s '
+        include "heartbeat";
+        [.[] |
         select(.kind == "CronJob" and .metadata.namespace == "observability" and .metadata.name == "cluster-heartbeat") |
-        .spec.jobTemplate.spec.template.spec.containers[0] as $container |
-        select($container.command == ["/bin/sh", "-c"]) |
-        select($container.args == [
-          "printf '\''url = \"%s\"\\n'\'' \"$HEARTBEAT_URL\" | curl --config - -sf --max-time 10 --retry 3 --retry-delay 2 --retry-all-errors --retry-connrefused || true"
-        ]) |
-        select($container.env == [{
-          "name":"HEARTBEAT_URL",
-          "valueFrom":{"secretKeyRef":{"name":"cluster-heartbeat","key":"url"}}
-        }])] | length'
+        .spec.jobTemplate.spec.template.spec.containers[0] |
+        select(has_heartbeat_command)] | length'
   )"
   secret_matches="$(
     yq eval-all -o=json '.' "${substituted_path}" |
