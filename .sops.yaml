@@ -1,4 +1,3 @@
----
 # Bootstrap replaces <INSTANCE_AGE_PUBLIC_KEY> with the generated Age public key, then encrypts every *.enc.yaml.
 creation_rules:
   - path_regex: ^k8s\/clusters\/local\/.+\.enc\.ya?ml$
