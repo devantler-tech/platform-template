@@ -278,7 +278,12 @@ assert_coroot_heartbeat_contract() {
         select($pod.restartPolicy == "Never" and $pod.automountServiceAccountToken == false) |
         select($pod.priorityClassName == "platform-critical") |
         select($pod.securityContext.runAsNonRoot == true and $pod.securityContext.runAsUser == 65532) |
+        select($pod.securityContext.fsGroup == 65532) |
         select($pod.securityContext.seccompProfile.type == "RuntimeDefault") |
+        select($pod.volumes == [{
+          "name":"heartbeat-url",
+          "secret":{"secretName":"cluster-heartbeat","defaultMode":288,"items":[{"key":"url","path":"url"}]}
+        }]) |
         select($pod.containers | length == 1) |
         $pod.containers[0] as $container |
         select($container.name == "heartbeat") |
