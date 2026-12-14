@@ -53,6 +53,7 @@ spec:
         app: vault-config
     spec:
       serviceAccountName: vault-config
+      automountServiceAccountToken: false
       restartPolicy: OnFailure
       securityContext:
         runAsNonRoot: true
@@ -75,6 +76,23 @@ spec:
             optional: true
         - name: credential-store-cache
           emptyDir: {}
+        # Only the credential store needs Kubernetes API access.
+        - name: credential-store-api
+          projected:
+            sources:
+              - serviceAccountToken:
+                  path: token
+              - configMap:
+                  name: kube-root-ca.crt
+                  items:
+                    - key: ca.crt
+                      path: ca.crt
+              - downwardAPI:
+                  items:
+                    - path: namespace
+                      fieldRef:
+                        apiVersion: v1
+                        fieldPath: metadata.namespace
       initContainers:
         # --- 1. Auto-init + unseal ---
         - name: vault-init
@@ -98,6 +116,7 @@ spec:
               cpu: 10m
               memory: 32Mi
             limits:
+              cpu: 250m
               memory: 64Mi
           command:
             - /bin/sh
@@ -172,11 +191,15 @@ spec:
               readOnly: true
             - name: credential-store-cache
               mountPath: /tmp
+            - name: credential-store-api
+              mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+              readOnly: true
           resources:
             requests:
               cpu: 10m
               memory: 64Mi
             limits:
+              cpu: 250m
               memory: 256Mi
           command:
             - /bin/sh
@@ -216,6 +239,7 @@ spec:
               cpu: 10m
               memory: 32Mi
             limits:
+              cpu: 250m
               memory: 64Mi
           command:
             - /bin/sh
