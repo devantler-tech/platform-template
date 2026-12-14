@@ -318,8 +318,16 @@
   ],
   "overrides": [
     {
-      "filename": "scripts/normalize-vendored-manifests.sh",
-      "words": ["alphav", "APIV", "continer", "Interal", "shoud", "Stepw", "Workflo"]
+      "filename": [".cspell.json", "scripts/normalize-vendored-manifests.sh"],
+      "words": [
+        "alphav",
+        "APIV",
+        "continer",
+        "Interal",
+        "shoud",
+        "Stepw",
+        "Workflo"
+      ]
     }
   ]
 }
