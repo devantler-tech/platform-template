@@ -311,13 +311,13 @@ required.
 
 1. `cp -R talos talos-<env>` (or reuse `talos`).
 2. `cp -R k8s/clusters/prod k8s/clusters/<env>` and update `cluster_name` +
-   `provider` in the new overlay’s `cluster-meta` patch.
+    `provider` in the new overlay’s `cluster-meta` patch.
 3. Edit `k8s/clusters/<env>/bootstrap/variables-cluster-{config-map,secret.enc}.yaml`
-   (re-encrypt the secret file with your Age key).
+    (re-encrypt the secret file with your Age key).
 4. `cp ksail.prod.yaml ksail.<env>.yaml` and update the per-cluster fields in
-   [§1](#1-ksail-configs--one-per-environment).
+    [§1](#1-ksail-configs--one-per-environment).
 5. Wire the new environment into [`.github/workflows/`](../.github/workflows) as
-   needed.
+    needed.
 
 That’s the complete set of edits — everything else is inherited from the shared
 scaffold.

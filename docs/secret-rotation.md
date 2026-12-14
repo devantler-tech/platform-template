@@ -40,19 +40,19 @@ The platform uses a **hybrid SOPS + OpenBao** model:
 
 1. Create the cluster: `ksail cluster create && ksail workload push && ksail workload reconcile`.
 2. Flux deploys `infrastructure-controllers` → OpenBao starts (sealed, uninitialized).
-   Controllers with placeholder Secrets (Dex, oauth2-proxy) start with dummy values.
+    Controllers with placeholder Secrets (Dex, oauth2-proxy) start with dummy values.
 3. Flux deploys `infrastructure` → the `vault-config` Job auto-initializes:
-   - the `vault-init` container runs `bao operator init`, capturing the unseal key +
-     root token;
-   - the `store-keys` container persists them in the `openbao-unseal` K8s Secret;
-   - the `vault-config` container configures policies, auth roles, and the KV engine.
+    - the `vault-init` container runs `bao operator init`, capturing the unseal key +
+      root token;
+    - the `store-keys` container persists them in the `openbao-unseal` K8s Secret;
+    - the `vault-config` container configures policies, auth roles, and the KV engine.
 4. OpenBao’s `postStart` hook auto-unseals on subsequent restarts using the
-   `openbao-unseal` Secret (volume-mounted with `optional: true`).
+    `openbao-unseal` Secret (volume-mounted with `optional: true`).
 5. ESO password generators create random secrets; PushSecrets seed all values (both
-   generated and SOPS-sourced) into OpenBao.
+    generated and SOPS-sourced) into OpenBao.
 6. ExternalSecrets sync secrets to consumer namespaces, overwriting the placeholders.
 7. Reloader restarts the affected controllers (Dex, oauth2-proxy) with the real
-   secrets.
+    secrets.
 
 > The Docker provider’s platform CA key pair is **not** stored in OpenBao —
 > cert-manager auto-generates it via a self-signed CA `Certificate`
@@ -112,23 +112,23 @@ ephemeral users the app would have to re-fetch.
 ### Phase 1 — a database-backed app’s DB user
 
 1. **Enable + configure the engine** (in the `vault-config` Job, idempotent):
-   - `bao secrets enable database` (mount `database/`).
-   - Configure a connection plugin pointing at the app’s database Service,
-     authenticating with the **root/admin** credential already in KV
-     (`apps/<app>/db` → admin password). Restrict `allowed_roles` to the app role.
-   - Create a static role for the app user: `username=<app-user>`,
-     `rotation_period=720h` (30 d). **Target the app user, never the admin/root user**
-     (OpenBao does not distinguish root when rotating).
+    - `bao secrets enable database` (mount `database/`).
+    - Configure a connection plugin pointing at the app’s database Service,
+      authenticating with the **root/admin** credential already in KV
+      (`apps/<app>/db` → admin password). Restrict `allowed_roles` to the app role.
+    - Create a static role for the app user: `username=<app-user>`,
+      `rotation_period=720h` (30 d). **Target the app user, never the admin/root user**
+      (OpenBao does not distinguish root when rotating).
 2. **Consume the rotated credential** — *not* a plain `ExternalSecret`. ESO’s Vault
-   provider supports **KV only**, so the database engine must be read via the
+    provider supports **KV only**, so the database engine must be read via the
    **`VaultDynamicSecret` generator** (`generators.external-secrets.io`). The
-   generator does a GET on `database/static-creds/<role>` and returns the `data` map;
-   an `ExternalSecret` consumes it via `dataFrom.sourceRef.generatorRef` and maps the
-   `password` field into the app’s Secret. Keep the admin/root password on KV (root
-   rotation is out of scope; never put root under a static role).
+    generator does a GET on `database/static-creds/<role>` and returns the `data` map;
+    an `ExternalSecret` consumes it via `dataFrom.sourceRef.generatorRef` and maps the
+    `password` field into the app’s Secret. Keep the admin/root password on KV (root
+    rotation is out of scope; never put root under a static role).
 3. **Propagation**: the ExternalSecret’s `refreshInterval` re-reads the current static
-   cred; Reloader restarts the app pods when the password changes. Use a **short**
-   refreshInterval (~1 m) so the post-rotation window (below) is small.
+    cred; Reloader restarts the app pods when the password changes. Use a **short**
+    refreshInterval (~1 m) so the post-rotation window (below) is small.
 
 ### Credential handover sequence
 

@@ -81,19 +81,19 @@ better. Tetragon adds:
 
 1. **Enforcement.** A `TracingPolicy` can carry a `SIGKILL` action that
    **terminates the offending process** as soon as Tetragon observes a matching
-   event (e.g. a write to a protected system path). This is *post-event*
-   termination — the triggering syscall may already have completed, so it kills
-   the **process**, it does not block the call. (Tetragon's `Override` action can
-   block the syscall itself where the kernel supports it; this platform uses
-   SIGKILL.) It does something a detection-only tool can't: it stops the
-   workload rather than just alerting. The policy
-   ([`enforce-protect-system-files.yaml`](../k8s/bases/infrastructure/tracing-policies/enforce-protect-system-files.yaml))
-   is **opt-in per workload** via a pod label, so it starts safe — zero blast
-   radius until a workload opts in.
+    event (e.g. a write to a protected system path). This is *post-event*
+    termination — the triggering syscall may already have completed, so it kills
+    the **process**, it does not block the call. (Tetragon's `Override` action can
+    block the syscall itself where the kernel supports it; this platform uses
+    SIGKILL.) It does something a detection-only tool can't: it stops the
+    workload rather than just alerting. The policy
+    ([`enforce-protect-system-files.yaml`](../k8s/bases/infrastructure/tracing-policies/enforce-protect-system-files.yaml))
+    is **opt-in per workload** via a pod label, so it starts safe — zero blast
+    radius until a workload opts in.
 2. **Precise, declarative kernel hooks.** `TracingPolicy` targets specific
-   kprobes/tracepoints (a syscall, an LSM hook, a file path) with low overhead.
-   That makes it the right tool for narrow, high-value *invariants you enforce*,
-   like "no one rewrites `/etc` or a system binary."
+    kprobes/tracepoints (a syscall, an LSM hook, a file path) with low overhead.
+    That makes it the right tool for narrow, high-value *invariants you enforce*,
+    like "no one rewrites `/etc` or a system binary."
 
 What it does **not** do: no compliance frameworks, image CVEs, or a learned
 "normal" baseline — and, **by choice, no standalone detection policies** (that
@@ -112,12 +112,12 @@ They sit at opposite ends of the detect → enforce spectrum:
 
 ```text
         Kubescape node-agent                         Tetragon
-   ┌────────────────────────────┐        ┌────────────────────────────┐
-   │ broad, learned, correlated │        │ narrow, declared, enforcing│
-   │ "something looks wrong AND  │        │ "this exact thing is        │
-   │  it maps to a known risk"   │   vs.  │  forbidden — kill it now"   │
-   │ detection only              │        │ detection + enforcement     │
-   └────────────────────────────┘        └────────────────────────────┘
+    ┌────────────────────────────┐        ┌────────────────────────────┐
+    │ broad, learned, correlated │        │ narrow, declared, enforcing│
+    │ "something looks wrong AND  │        │ "this exact thing is        │
+    │  it maps to a known risk"   │   vs.  │  forbidden — kill it now"   │
+    │ detection only              │        │ detection + enforcement     │
+    └────────────────────────────┘        └────────────────────────────┘
 ```
 
 Consolidating onto either one would either give up the ability to **block**
@@ -146,14 +146,14 @@ Tetragon for the enforcement Kubescape lacks** — not a permanent one. Reopen i
 if either becomes true:
 
 1. **Kubescape gains comparable enforcement.** Tetragon exists here specifically
-   because Kubescape's node-agent is detection-only. If Kubescape (or whatever
-   posture platform we run) ships process-killing / syscall-blocking enforcement
-   we trust, Tetragon's reason to exist shrinks to its precise kernel-hook
-   policies — at which point dropping Tetragon and letting Kubescape own all
-   runtime becomes the simpler architecture.
+    because Kubescape's node-agent is detection-only. If Kubescape (or whatever
+    posture platform we run) ships process-killing / syscall-blocking enforcement
+    we trust, Tetragon's reason to exist shrinks to its precise kernel-hook
+    policies — at which point dropping Tetragon and letting Kubescape own all
+    runtime becomes the simpler architecture.
 2. **Node memory pressure becomes acute.** Two sensors cost memory per node. The
-   preferred lever is to trim **Tetragon** to only the enforcement policies in
-   active use — *not* to disable Kubescape's runtime detection, which is the
-   capability we lean on most (use Kubescape as much as possible).
+    preferred lever is to trim **Tetragon** to only the enforcement policies in
+    active use — *not* to disable Kubescape's runtime detection, which is the
+    capability we lean on most (use Kubescape as much as possible).
 
 Until one of those holds, **both run: Kubescape detects, Tetragon enforces.**

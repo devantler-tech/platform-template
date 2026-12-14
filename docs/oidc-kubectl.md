@@ -158,19 +158,19 @@ otherwise-forbidden operation is genuinely required, use the root
 **client-certificate** kubeconfig stored in the vault:
 
 1. Retrieve the root kubeconfig from the vault and point `KUBECONFIG` at it
-   (or merge its `admin@prod` context), e.g.:
+    (or merge its `admin@prod` context), e.g.:
 
-   ```bash
-   export KUBECONFIG=/path/to/root-kubeconfig.yaml
-   kubectl config use-context admin@prod
-   ```
+    ```bash
+    export KUBECONFIG=/path/to/root-kubeconfig.yaml
+    kubectl config use-context admin@prod
+    ```
 
 2. Do the minimal change, then switch back to the OIDC context:
 
-   ```bash
-   unset KUBECONFIG                       # back to ~/.kube/config
-   kubectl config use-context oidc@prod
-   ```
+    ```bash
+    unset KUBECONFIG                       # back to ~/.kube/config
+    kubectl config use-context oidc@prod
+    ```
 
 The root cert authenticates directly against the cluster CA and bypasses
 OIDC/RBAC role limits (it is `cluster-admin`), so treat it accordingly: pull

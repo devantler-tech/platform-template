@@ -142,7 +142,7 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
-          if gh secret list --env prod 2>/dev/null | grep -q '^KUBE_CONFIG'; then
+          if gh secret list --env prod 2>/dev/null | grep '^KUBE_CONFIG' >/dev/null; then
             echo "::error::A 'prod' KUBE_CONFIG secret already exists — this repo looks bootstrapped. Tear down first (ksail cluster delete) and delete the secret to re-bootstrap."
             exit 1
           fi
@@ -257,7 +257,7 @@ jobs:
           # above already requires it for prod.
           heartbeat_url_pattern='^https://hc-ping\.com/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
           if [ -n "${CLUSTER_HEARTBEAT_URL}" ] && \
-             [[ ! "${CLUSTER_HEARTBEAT_URL}" =~ ${heartbeat_url_pattern} ]]; then
+              [[ ! "${CLUSTER_HEARTBEAT_URL}" =~ ${heartbeat_url_pattern} ]]; then
             echo "::error::CLUSTER_HEARTBEAT_URL must be a canonical https://hc-ping.com/<lowercase-uuid> URL or be unset"
             exit 1
           fi

@@ -2211,7 +2211,7 @@ spec:
                 serviceMonitorNamespace:
                   description: |-
                     The namespace the service monitor will be deployed
-                     When ServiceMonitorNamespace is set, then we'll install the service monitor object in that namespace
+                    When ServiceMonitorNamespace is set, then we'll install the service monitor object in that namespace
                     otherwise we will use the monitoring namespace.
                   type: string
                 synchronizationPort:
@@ -5488,7 +5488,7 @@ spec:
                 serviceMonitorNamespace:
                   description: |-
                     The namespace the service monitor will be deployed
-                     When ServiceMonitorNamespace is set, then we'll install the service monitor object in that namespace
+                    When ServiceMonitorNamespace is set, then we'll install the service monitor object in that namespace
                     otherwise we will use the monitoring namespace.
                   type: string
                 synchronizationPort:

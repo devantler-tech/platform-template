@@ -62,12 +62,12 @@ repository permissions:
 **Using a GitHub App (recommended):**
 
 1. Create a GitHub App (org or personal): *Settings → Developer settings → GitHub
-   Apps → New GitHub App*. Grant the four repository permissions above.
+    Apps → New GitHub App*. Grant the four repository permissions above.
 2. Generate a **private key** for the App (downloads a `.pem`).
 3. **Install** the App on your new instance repository.
 4. Provide its credentials to the repo:
-   - **Variable** `APP_ID` = the App’s numeric App ID.
-   - **Secret** `APP_PRIVATE_KEY` = the full contents of the `.pem`.
+    - **Variable** `APP_ID` = the App’s numeric App ID.
+    - **Secret** `APP_PRIVATE_KEY` = the full contents of the `.pem`.
 
 The workflow mints a short-lived installation token from these via
 `actions/create-github-app-token`, and uses *that* token (not `GITHUB_TOKEN`) for the
@@ -169,10 +169,10 @@ Set these in your **new instance repository** under *Settings → Secrets and va
 ## Run the bootstrap
 
 1. Make sure the [bootstrap App is installed](#1-install-the-bootstrap-github-app)
-   and all [Variables + Secrets](#configuration) are set.
+    and all [Variables + Secrets](#configuration) are set.
 2. Go to **Actions → 🌱 Bootstrap → Run workflow**.
 3. Choose the **environment** (`prod` for the real cluster; `local` for a Docker
-   dry-run that skips the credential write-back, DNS, and commit-back).
+    dry-run that skips the credential write-back, DNS, and commit-back).
 4. Type **`yes`** into the **confirm** box — this provisions real infrastructure.
 5. Run it and watch the logs.
 
@@ -184,17 +184,17 @@ The steps, in order (read the workflow for the exact commands):
 2. **Mint App token** — short-lived installation token from `APP_ID` + `APP_PRIVATE_KEY`.
 3. **Checkout** with that token (so the later commit-back can push).
 4. **Refuse if already bootstrapped** — fails if a `prod` `KUBE_CONFIG` secret already
-   exists (the re-bootstrap guard; see [Troubleshooting](#troubleshooting)).
+    exists (the re-bootstrap guard; see [Troubleshooting](#troubleshooting)).
 5. **Install tooling** — `ksail`, `sops`, `age`, `yq` on the runner.
 6. **Generate Age key + update `.sops.yaml`** — replaces the `<INSTANCE_AGE_PUBLIC_KEY>`
-   placeholder with the freshly generated public key, and writes the private key to
-   SOPS's standard key file (`~/.config/sops/age/keys.txt`), where `sops` looks for it.
+    placeholder with the freshly generated public key, and writes the private key to
+    SOPS's standard key file (`~/.config/sops/age/keys.txt`), where `sops` looks for it.
 7. **Render configuration from Variables** — writes your `DOMAIN`, Cloudflare,
-   admin-email, Hetzner-location and SSO values into the `variables-*` ConfigMaps and
-   `ksail.prod.yaml`, and rewrites the domain/org placeholders in `talos/` and `k8s/`.
+    admin-email, Hetzner-location and SSO values into the `variables-*` ConfigMaps and
+    `ksail.prod.yaml`, and rewrites the domain/org placeholders in `talos/` and `k8s/`.
 8. **Encrypt secrets into `*.enc.yaml`** — fills the secret values from GitHub Secrets,
-   generates the internal random secrets, and `sops -e` encrypts each file with your
-   new Age key.
+    generates the internal random secrets, and `sops -e` encrypts each file with your
+    new Age key.
 9. **Validate rendered manifests** — `ksail … workload validate`.
 10. **Create cluster** — `ksail … cluster create` (Talos on Hetzner). Errors if the
     cluster already exists, so it’s safe against double-runs.
@@ -213,24 +213,24 @@ The steps, in order (read the workflow for the exact commands):
 After the workflow goes green:
 
 1. **`prod` environment secrets exist.** *Settings → Environments → prod* should now
-   list `KUBE_CONFIG`, `TALOS_CONFIG`, and `SOPS_AGE_KEY`.
+    list `KUBE_CONFIG`, `TALOS_CONFIG`, and `SOPS_AGE_KEY`.
 2. **The rendered tree was committed.** Your default branch should have a
-   `chore: bootstrap rendered configuration` commit; `.sops.yaml` now contains a real
-   `age1…` recipient (not the placeholder), and the `variables-*` ConfigMaps carry
-   your real values.
+    `chore: bootstrap rendered configuration` commit; `.sops.yaml` now contains a real
+    `age1…` recipient (not the placeholder), and the `variables-*` ConfigMaps carry
+    your real values.
 3. **DNS resolves to the load balancer.** Check that `DOMAIN` and `*.DOMAIN` resolve
-   to the Hetzner LB IP (the workflow log prints it). If the best-effort step warned,
-   set the records manually — see [Troubleshooting](#troubleshooting).
+    to the Hetzner LB IP (the workflow log prints it). If the best-effort step warned,
+    set the records manually — see [Troubleshooting](#troubleshooting).
 4. **Flux is healthy.** With the `prod` kubeconfig (pull `KUBE_CONFIG` locally, or use
-   your operator workstation), all Kustomizations should converge:
+    your operator workstation), all Kustomizations should converge:
 
-   ```bash
-   flux get kustomizations -A
-   kubectl get pods -A
-   ```
+    ```bash
+    flux get kustomizations -A
+    kubectl get pods -A
+    ```
 
 5. **The platform answers.** Browse to `https://<DOMAIN>` (homepage) once
-   cert-manager has issued certificates. Log in via the GitHub SSO App.
+    cert-manager has issued certificates. Log in via the GitHub SSO App.
 
 ---
 
@@ -266,30 +266,30 @@ To destroy the cluster and allow a fresh re-bootstrap later:
 
 1. **Delete the cluster** (from a machine with the `prod` configs):
 
-   ```bash
-   ksail --config ksail.prod.yaml cluster delete
-   ```
+    ```bash
+    ksail --config ksail.prod.yaml cluster delete
+    ```
 
-   This removes the Hetzner servers, load balancer, and network that ksail created.
+    This removes the Hetzner servers, load balancer, and network that ksail created.
 
 2. **Clean up any orphaned autoscaler nodes** — `cluster delete` may leave behind
-   servers the Cluster Autoscaler created:
+    servers the Cluster Autoscaler created:
 
-   ```bash
-   hcloud server list --selector cluster.autoscaler.nodeGroupLabel
-   hcloud server delete <server-id>   # for each orphan
-   ```
+    ```bash
+    hcloud server list --selector cluster.autoscaler.nodeGroupLabel
+    hcloud server delete <server-id>   # for each orphan
+    ```
 
 3. **Delete the `prod` environment secrets** so the re-bootstrap guard passes again:
 
-   ```bash
-   gh secret delete KUBE_CONFIG  --env prod
-   gh secret delete TALOS_CONFIG --env prod
-   gh secret delete SOPS_AGE_KEY --env prod
-   ```
+    ```bash
+    gh secret delete KUBE_CONFIG  --env prod
+    gh secret delete TALOS_CONFIG --env prod
+    gh secret delete SOPS_AGE_KEY --env prod
+    ```
 
-   (The workflow’s “Refuse if already bootstrapped” step keys off the `prod`
-   `KUBE_CONFIG` secret. Until it is gone, bootstrap will refuse to run.)
+    (The workflow’s “Refuse if already bootstrapped” step keys off the `prod`
+    `KUBE_CONFIG` secret. Until it is gone, bootstrap will refuse to run.)
 
 You can then re-run the Bootstrap workflow to provision a fresh cluster. Backups in
 R2 survive teardown; restore app/PV data per [`docs/dr/runbook.md`](dr/runbook.md).

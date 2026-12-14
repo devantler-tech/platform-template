@@ -11,12 +11,12 @@ dedicated, locked-down namespace.
 There are two halves to onboarding, in two repos:
 
 1. **The tenant repo** — created from the
-   [`application-template`](https://github.com/devantler-tech/application-template)
-   with platform tenancy, which ships the shared CI/CD plumbing and keeps it current via
-   [template-sync](https://github.com/AndreasAugustin/actions-template-sync).
+    [`application-template`](https://github.com/devantler-tech/application-template)
+    with platform tenancy, which ships the shared CI/CD plumbing and keeps it current via
+    [template-sync](https://github.com/AndreasAugustin/actions-template-sync).
 2. **The platform registration** — a small directory in *this* repo under
-   `k8s/bases/apps/<tenant>/` that grants the tenant a namespace, identity, RBAC,
-   network policy, and the Flux resources that pull its artifact.
+    `k8s/bases/apps/<tenant>/` that grants the tenant a namespace, identity, RBAC,
+    network policy, and the Flux resources that pull its artifact.
 
 > Use one of the bundled demo apps in [`k8s/bases/apps/`](../k8s/bases/apps) (e.g.
 > `whoami/`) as a starting reference for the platform-side registration directory.

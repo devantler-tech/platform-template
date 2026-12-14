@@ -7,15 +7,15 @@ Prometheus operator, Alertmanager, node-exporter or kube-state-metrics, and no
 `monitoring` namespace. Alerting has four parts:
 
 1. **Coroot incidents go to Slack.** Coroot inspects every workload and node
-   and posts incident and resolution notifications in production.
+    and posts incident and resolution notifications in production.
 2. **Flux reports its own failures.** Flux notification-controller posts
-   reconciliation errors for every `Kustomization` and every `HelmRelease`.
+    reconciliation errors for every `Kustomization` and every `HelmRelease`.
 3. **One off-cluster dead-man check.** The `cluster-heartbeat` CronJob pings an
-   external monitor, so a cluster that is down still gets noticed.
+    external monitor, so a cluster that is down still gets noticed.
 4. **A health check for backups, databases and certificates.** The
-   `platform-health-alert` CronJob posts what Coroot and Flux do not see: a
-   failed or stale backup, a degraded CloudNativePG cluster and a certificate
-   close to expiry. See [Backup, database and certificate check](#backup-database-and-certificate-check).
+    `platform-health-alert` CronJob posts what Coroot and Flux do not see: a
+    failed or stale backup, a degraded CloudNativePG cluster and a certificate
+    close to expiry. See [Backup, database and certificate check](#backup-database-and-certificate-check).
 
 There is one UI, behind SSO: Coroot at `https://observability.${domain}`,
 reached only through oauth2-proxy.

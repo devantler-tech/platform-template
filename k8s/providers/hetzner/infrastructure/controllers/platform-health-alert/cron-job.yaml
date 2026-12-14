@@ -117,17 +117,17 @@ spec:
                       --slurpfile backups "$WORK/velero-backups.json" "$DEFS"'
                       .items[] | . as $s
                       | [$backups[0].items[]
-                         | select(.metadata.namespace == $s.metadata.namespace
+                          | select(.metadata.namespace == $s.metadata.namespace
                                   and .metadata.labels["velero.io/schedule-name"] == $s.metadata.name)] as $mine
                       | ($mine | sort_by(.metadata.creationTimestamp) | last) as $latest
                       | ([$mine[] | select(.status.phase == "Completed") | .status.completionTimestamp | ts] | max) as $done
                       | ($done // ($s.metadata.creationTimestamp | ts)) as $since
                       | (if $latest != null and (($latest.status.phase // "") | IN("Failed", "PartiallyFailed", "FailedValidation"))
-                         then "• Velero schedule \($s | ref): latest backup `\($latest.metadata.name)` is \($latest.status.phase)"
-                         else empty end),
+                          then "• Velero schedule \($s | ref): latest backup `\($latest.metadata.name)` is \($latest.status.phase)"
+                          else empty end),
                         (if $since <= $now - $max
-                         then "• Velero schedule \($s | ref): no completed backup since \($since | todate)"
-                         else empty end)
+                          then "• Velero schedule \($s | ref): no completed backup since \($since | todate)"
+                          else empty end)
                     ' "$WORK/velero-schedules.json" >>"$WORK/findings"
                   fi
 
@@ -141,27 +141,27 @@ spec:
                       | (($c.status.conditions // []) | map(select(.type == "Ready")) | first) as $ready
                       | (($c.status.conditions // []) | map(select(.type == "ContinuousArchiving")) | first) as $archive
                       | ([($c.spec.plugins // [])[] | select(.enabled != false and .isWALArchiver == true)] | length > 0
-                         or $c.spec.backup.barmanObjectStore != null) as $archiveConfigured
+                          or $c.spec.backup.barmanObjectStore != null) as $archiveConfigured
                       | ([$backups[0].items[]
                           | select(.metadata.namespace == $c.metadata.namespace
-                                   and .spec.cluster.name == $c.metadata.name
-                                   and .status.phase == "completed")
+                                    and .spec.cluster.name == $c.metadata.name
+                                    and .status.phase == "completed")
                           | .status.stoppedAt | ts] | max) as $done
                       | ($done // $created) as $since
                       | (($ready.lastTransitionTime | ts) // $created) as $readySince
                       | (($archive.lastTransitionTime | ts) // $created) as $archiveSince
                       | (if $since <= $now - $max
-                         then "• CloudNativePG cluster \($c | ref): no completed backup since \($since | todate)"
-                         else empty end),
+                          then "• CloudNativePG cluster \($c | ref): no completed backup since \($since | todate)"
+                          else empty end),
                         (if (($c.status.readyInstances // 0) < ($c.spec.instances // 1)
-                             or ($ready.status // "Unknown") != "True")
+                              or ($ready.status // "Unknown") != "True")
                             and $readySince <= $now - $grace
-                         then "• CloudNativePG cluster \($c | ref): \($c.status.readyInstances // 0)/\($c.spec.instances // 1) instances ready since \($readySince | todate)"
-                         else empty end),
+                          then "• CloudNativePG cluster \($c | ref): \($c.status.readyInstances // 0)/\($c.spec.instances // 1) instances ready since \($readySince | todate)"
+                          else empty end),
                         (if $archiveConfigured and ($archive.status // "Unknown") != "True"
                             and $archiveSince <= $now - $grace
-                         then "• CloudNativePG cluster \($c | ref): WAL archiving is \($archive.status // "Unknown") since \($archiveSince | todate)"
-                         else empty end)
+                          then "• CloudNativePG cluster \($c | ref): WAL archiving is \($archive.status // "Unknown") since \($archiveSince | todate)"
+                          else empty end)
                     ' "$WORK/cnpg-clusters.json" >>"$WORK/findings"
                   fi
 

@@ -54,17 +54,17 @@ number, and a per-environment split is possible if you prefer distinct keys for
 ### Custody recommendations
 
 1. **Primary copy:** developer workstation at `~/.config/sops/age/keys.txt`
-   (this is where SOPS looks by default and what the `ksail` CLI uses).
+    (this is where SOPS looks by default and what the `ksail` CLI uses).
 2. **Hot backup:** a password manager you actually use (1Password, Bitwarden,
-   the macOS Keychain), so a wiped laptop does not become a recovery
-   incident.
+    the macOS Keychain), so a wiped laptop does not become a recovery
+    incident.
 3. **Cold backup:** offline. Two non-trivial options, in order of
-   preference:
-   - **Hardware-backed Age key via [`age-plugin-yubikey`](https://github.com/str4d/age-plugin-yubikey)** — a YubiKey 5 series generates the X25519 key on-device and never exports it; `.sops.yaml` records the `age1yubikey1…` identity. Loss of the YubiKey = key loss, so always provision *two* (primary + cold backup) and add both as recipients. SOPS supports any number of recipients.
-   - **Printed paper** — `age-keygen` produces a 74-character private key. Print it on an air-gapped printer and store in a safe. Cheap, reliable, slow.
+    preference:
+    - **Hardware-backed Age key via [`age-plugin-yubikey`](https://github.com/str4d/age-plugin-yubikey)** — a YubiKey 5 series generates the X25519 key on-device and never exports it; `.sops.yaml` records the `age1yubikey1…` identity. Loss of the YubiKey = key loss, so always provision *two* (primary + cold backup) and add both as recipients. SOPS supports any number of recipients.
+    - **Printed paper** — `age-keygen` produces a 74-character private key. Print it on an air-gapped printer and store in a safe. Cheap, reliable, slow.
 4. **GitHub Actions secret** (`SOPS_AGE_KEY` in the `prod` environment) —
-   automatically populated; rotated whenever the key rotates (Scenario 6
-   in [runbook.md](runbook.md)).
+    automatically populated; rotated whenever the key rotates (Scenario 6
+    in [runbook.md](runbook.md)).
 
 ### Rotation hygiene
 
@@ -125,17 +125,17 @@ re-derives it from the cluster's running PKI on demand. So the custody
 posture is:
 
 1. **Do not commit it to git.** It is `.gitignore`d via the default
-   `~/.talos/config` location.
+    `~/.talos/config` location.
 2. **Keep one copy on each operator workstation** that needs to manage
-   nodes. Replacing a workstation = re-run `ksail --config ksail.prod.yaml cluster update`
-   (which regenerates the local `~/.talos/config` from the cluster's
-   running PKI), or use `talosctl config merge <talosconfig>` against
-   a backup file. Talos does not have SSH-equivalent — see DR Scenario 4
-   in [runbook.md](runbook.md) for the rebuild-from-zero path when no
-   talosconfig copy exists anywhere.
+    nodes. Replacing a workstation = re-run `ksail --config ksail.prod.yaml cluster update`
+    (which regenerates the local `~/.talos/config` from the cluster's
+    running PKI), or use `talosctl config merge <talosconfig>` against
+    a backup file. Talos does not have SSH-equivalent — see DR Scenario 4
+    in [runbook.md](runbook.md) for the rebuild-from-zero path when no
+    talosconfig copy exists anywhere.
 3. **CI:** stored as the `TALOS_CONFIG` secret in the GitHub `prod`
-   environment. Refreshed by [runbook.md Scenario 9](runbook.md) after
-   any cluster rebuild.
+    environment. Refreshed by [runbook.md Scenario 9](runbook.md) after
+    any cluster rebuild.
 
 ### What to do if it leaks
 
@@ -143,10 +143,10 @@ A leak of the talosconfig is a **cluster-rebuild event**, not a rotation
 event:
 
 1. Provision a new cluster from scratch (`ksail cluster create` against a
-   fresh Hetzner project, or a separate naming scheme).
+    fresh Hetzner project, or a separate naming scheme).
 2. Restore application data from Velero/CNPG (Scenarios 4–5).
 3. Cut DNS over to the new cluster, then destroy the old one (so the leaked
-   credentials lose their target).
+    credentials lose their target).
 
 There is no "rotate the cluster CA in-place" workflow for Talos; the PKI is
 bound to the cluster secret bundle generated at `ksail cluster create` time.
@@ -191,8 +191,8 @@ combination of:
 1. **Fulcio's CA** — public, federated, audited.
 2. **Sigstore's transparency log (Rekor)** — public, append-only.
 3. **The `matchOIDCIdentity` regex** in the consumer-side `OCIRepository`
-   `spec.verify` — this is the actual policy decision: "trust signatures
-   that Fulcio issued to *this* workflow."
+    `spec.verify` — this is the actual policy decision: "trust signatures
+    that Fulcio issued to *this* workflow."
 
 The `matchOIDCIdentity` regex is therefore the closest thing to a
 "signing key" in this architecture. **Treat it as a security

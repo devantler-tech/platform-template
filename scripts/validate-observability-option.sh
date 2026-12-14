@@ -116,7 +116,7 @@ flux_path() {
     jq -s -r \
       --arg name "${name}" \
       '[.[] | select(type == "object" and .kind == "Kustomization" and .metadata.namespace == "flux-system" and .metadata.name == $name)] |
-       if length == 1 then .[0].spec.path else "invalid-count:\(length)" end'
+        if length == 1 then .[0].spec.path else "invalid-count:\(length)" end'
 }
 
 # Fails when a Flux Kustomization does not point at the expected profile path.
@@ -794,12 +794,12 @@ policy_rules_without_namespace_exclusion() {
       --arg policy_name "${policy_name}" \
       --arg namespace "${namespace}" \
       '[.[] | select(type == "object" and .kind == "ClusterPolicy" and .metadata.name == $policy_name)] as $policies |
-       if ($policies | length) != 1 then
-         "invalid-policy-count:\($policies | length)"
-       else
-         [$policies[0].spec.rules[] |
+        if ($policies | length) != 1 then
+          "invalid-policy-count:\($policies | length)"
+        else
+          [$policies[0].spec.rules[] |
           select(([.exclude.any[]?.resources.namespaces[]?] | index($namespace)) == null)] | length
-       end'
+        end'
 }
 
 # Verifies that every rule in a policy excludes the selected namespace.

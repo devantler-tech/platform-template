@@ -34,4 +34,4 @@ spec:
           object.metadata.name == 'kyverno-admission-controller') ||
         (object.metadata.?namespace.orValue('') == 'longhorn-system' &&
           (object.metadata.name.matches('^instance-manager-.+$') ||
-           object.metadata.name in ['csi-attacher', 'csi-provisioner']))
+            object.metadata.name in ['csi-attacher', 'csi-provisioner']))

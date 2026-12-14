@@ -27,6 +27,7 @@ for manifest in "${manifests[@]}"; do
     -e 's/: v?1alphav1$/: v1alpha1/g' \
     -e 's/BatchShutdownInteral interval/batch eviction interval/g' \
     -e 's/TestWorkfloStepwStatus has/TestWorkflowStepStatus has/g' \
+    -e 's/^((  )*) When ServiceMonitorNamespace is set/\1When ServiceMonitorNamespace is set/' \
     "$manifest" >"$output"
   if [[ $(head -n 1 "$output") != '---' ]]; then
     {
