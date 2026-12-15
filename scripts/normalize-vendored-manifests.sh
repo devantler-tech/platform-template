@@ -8,8 +8,6 @@ trap 'rm -rf "$scratch"' EXIT
 
 controllers=k8s/bases/infrastructure/controllers
 manifests=(
-  "$controllers/cdi/cdi-operator.yaml"
-  "$controllers/kubevirt/kubevirt-operator.yaml"
   "$controllers/testkube/custom-resource-definitions/"*.io_*.yaml
 )
 schema_descriptions='select(.kind == "CustomResourceDefinition") |

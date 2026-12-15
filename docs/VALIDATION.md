@@ -86,7 +86,7 @@ offline and never contacts a cluster.
 
 ## Vendored manifests
 
-After refreshing the CDI or KubeVirt operator bundles or the Testkube CRDs,
-run `./scripts/normalize-vendored-manifests.sh` with `yq` and `npx` available.
+After refreshing the Testkube CRDs, run
+`./scripts/normalize-vendored-manifests.sh` with `yq` and `npx` available.
 It applies the pinned YAML formatter and corrects known upstream typos in CRD
 descriptions. It compares all other resource data before writing the output.
