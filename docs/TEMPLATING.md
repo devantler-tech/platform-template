@@ -192,10 +192,16 @@ DNS, OIDC issuer, networking, or storage layout differs. When changing the Talos
 version or extensions, keep them in lockstep with the `ksail.prod.yaml` pins — see
 [`rwx-storage.md`](rwx-storage.md) for the Image Factory schematic workflow.
 
-Before merging a template sync that retires KubeVirt and CDI, migrate any remaining
-virtual machines and data volumes. Flux prunes the objects it manages. Check for
-API definitions the operators left behind after reconciliation. Remove the old
-`talos/workers/kubevirt.yaml` patch from your instance separately.
+Existing instances with either operator need a staged retirement.
+
+1. Migrate any remaining virtual machines and preserve their disk data.
+2. Merge a separate change to the instance's GitOps source that removes any
+   `KubeVirt` and `CDI` custom resources while keeping their operators and API
+   definitions. Wait for Flux to reconcile and confirm the resources have finished
+   deleting. [Upstream KubeVirt deletion guide](https://kubevirt.io/user-guide/operations/updating_and_deletion/#deleting-kubevirt)
+3. Merge the template sync to prune the remaining managed objects. Check for
+   API objects left behind by the operators after reconciliation. Remove the old
+   instance-owned `talos/workers/kubevirt.yaml` patch separately.
 
 ### 3. Per-cluster overlay
 
