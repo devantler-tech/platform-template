@@ -4,8 +4,6 @@
 # Longhorn (storage) needs: privileged, hostPath, hostPID
 # Velero node-agent (backup) needs: hostPath, privileged
 # SPIRE agent (identity) needs: hostPath, hostPID
-# KubeVirt (VM hosting) needs: privileged, hostPath, hostPID, NET_ADMIN
-# CDI (container disk images) needs: privileged for disk operations
 apiVersion: kubescape.io/v1beta1
 kind: ClusterSecurityException
 metadata:
@@ -13,8 +11,7 @@ metadata:
 spec:
   reason: >-
     CNI (Cilium), distributed storage (Longhorn), node monitoring
-    (Coroot node agent), identity (SPIRE
-    agent), backup (Velero node-agent), virtualisation (KubeVirt, CDI),
+    (Coroot node agent), identity (SPIRE agent), backup (Velero node-agent),
     and opt-in host audit collection require host-level access by design.
   posture:
     - controlID: C-0057
@@ -48,6 +45,4 @@ spec:
             - kube-system
             - longhorn-system
             - velero
-            - kubevirt
-            - cdi
             - observability

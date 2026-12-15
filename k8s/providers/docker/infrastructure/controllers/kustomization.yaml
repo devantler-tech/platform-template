@@ -34,8 +34,3 @@ patches:
       name: tetragon
       namespace: kube-system
     path: tetragon/patches/disable-helm-wait.yaml
-  - target:
-      kind: KubeVirt
-      name: kubevirt
-      namespace: kubevirt
-    path: kubevirt/patches/enable-software-emulation.yaml

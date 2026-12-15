@@ -91,10 +91,8 @@ patches:
           # them (the auto-vpa policies floor sized pods at 50m).
           cpu: 15m
           memory: 128Mi
-      # Skip namespaces that are being deleted. A terminating namespace (e.g.
-      # cdi/kubevirt after the prod disable) rejects new ResourceQuota/LimitRange
-      # with "forbidden: namespace is being terminated", which Kyverno surfaces
-      # as PolicyError Warning events that trip the merge-queue event gate.
+      # Skip terminating namespaces because Kubernetes rejects new ResourceQuota
+      # and LimitRange objects there and Kyverno reports a policy error.
       - op: add
         path: /spec/rules/0/preconditions
         value:
