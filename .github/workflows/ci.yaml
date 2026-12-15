@@ -3,22 +3,56 @@ on:
   pull_request:
     branches: [main]
   merge_group:
+  workflow_dispatch:
 
 permissions: {}
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}${{ github.event_name == 'workflow_dispatch' && format('-{0}', github.sha) || '' }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 
 jobs:
+  verify-baseline:
+    name: Require protected template main
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - name: Verify the dispatch repository and ref
+        shell: bash
+        env:
+          SCAN_REPOSITORY_ID: ${{ github.repository_id }}
+          SCAN_REF: ${{ github.ref }}
+          SCAN_PROTECTED: ${{ github.ref_protected }}
+        run: |
+          if [[ "$SCAN_REPOSITORY_ID" != 1258460624 || "$SCAN_REF" != refs/heads/main || "$SCAN_PROTECTED" != true ]]; then
+            echo '::error::Run the baseline on the protected main branch of Platform Template.'
+            exit 1
+          fi
+
+  scan-baseline:
+    name: Run full MegaLinter scan
+    needs: verify-baseline
+    permissions:
+      contents: read
+    uses: devantler-tech/.github/.github/workflows/validate-megalinter.yaml@882e931c391d4f5df6b18950a10abade65b215c3 # v26.12.15
+    with:
+      validate-workflow-queues: true
+
   validate-retired-links:
-    if: github.repository == 'devantler-tech/platform-template'
+    if: github.repository == 'devantler-tech/platform-template' && github.event_name != 'workflow_dispatch'
     permissions:
       contents: read
     uses: devantler-tech/.github/.github/workflows/validate-retired-repo-links.yaml@cd8e7102307d071ca4c42852aecb21148b575e9f # v26.10.1
 
   changes:
     name: 🔍 Detect Changes
+    if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-latest
     permissions:
       contents: read # checkout repository
@@ -360,7 +394,7 @@ jobs:
     name: CI - Required Checks
     runs-on: ubuntu-latest
     needs: [changes, validate-naming, system-test, deploy-prod, validate-retired-links]
-    if: always()
+    if: always() && github.event_name != 'workflow_dispatch'
     permissions:
       actions: read
     steps:
