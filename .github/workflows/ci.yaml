@@ -4,30 +4,65 @@ name: ✅ CI
   pull_request:
     branches: [main]
   merge_group:
+  workflow_dispatch:
 
 permissions: {}
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}${{ github.event_name == 'workflow_dispatch' && format('-{0}', github.sha) || '' }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 
 jobs:
   megalinter:
     name: MegaLinter
+    if: github.event_name != 'workflow_dispatch'
     permissions:
       contents: read
-    uses: devantler-tech/.github/.github/workflows/validate-megalinter.yaml@de72737f1cbd271f4d42de5b883cf21f156d6036 # v26.12.8
+    uses: devantler-tech/.github/.github/workflows/validate-megalinter.yaml@1bd445d81e19641d4555ff7c989571576a69eafe # v26.12.17
+    with:
+      validate-workflow-queues: true
+
+  verify-baseline:
+    name: Require protected template main
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - name: Verify the dispatch repository and ref
+        shell: bash
+        env:
+          SCAN_REPOSITORY_ID: ${{ github.repository_id }}
+          SCAN_REF: ${{ github.ref }}
+          SCAN_PROTECTED: ${{ github.ref_protected }}
+        run: |
+          if [[ "$SCAN_REPOSITORY_ID" != 1258460624 || "$SCAN_REF" != refs/heads/main || "$SCAN_PROTECTED" != true ]]; then
+            echo '::error::Run the baseline on the protected main branch of Platform Template.'
+            exit 1
+          fi
+
+  scan-baseline:
+    name: Run full MegaLinter scan
+    needs: verify-baseline
+    permissions:
+      contents: read
+    uses: devantler-tech/.github/.github/workflows/validate-megalinter.yaml@1bd445d81e19641d4555ff7c989571576a69eafe # v26.12.17
     with:
       validate-workflow-queues: true
 
   validate-retired-links:
-    if: github.repository == 'devantler-tech/platform-template'
+    if: github.repository == 'devantler-tech/platform-template' && github.event_name != 'workflow_dispatch'
     permissions:
       contents: read
     uses: devantler-tech/.github/.github/workflows/validate-retired-repo-links.yaml@cd8e7102307d071ca4c42852aecb21148b575e9f # v26.10.1
 
   changes:
     name: 🔍 Detect Changes
+    if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-latest
     permissions:
       contents: read # checkout repository
@@ -206,7 +241,7 @@ jobs:
         # cluster-update fixes; renovate keeps this pin current.
         env:
           # renovate: datasource=github-releases depName=devantler-tech/ksail extractVersion=^v(?<version>.+)$
-          KSAIL_VERSION: "7.218.6"
+          KSAIL_VERSION: "7.218.7"
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release download "v${KSAIL_VERSION}" --repo devantler-tech/ksail \
@@ -378,7 +413,7 @@ jobs:
         validate-retired-links,
         megalinter,
       ]
-    if: always()
+    if: always() && github.event_name != 'workflow_dispatch'
     permissions:
       actions: read
     steps:

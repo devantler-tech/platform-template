@@ -9,9 +9,9 @@ permissions: {}
 jobs:
   megalinter:
     name: MegaLinter
-    if: github.repository_id == '1258460624'
+    if: github.repository_id == '1258460624' && github.ref_protected
     permissions:
       contents: read
-    uses: devantler-tech/.github/.github/workflows/validate-megalinter.yaml@de72737f1cbd271f4d42de5b883cf21f156d6036 # v26.12.8
+    uses: devantler-tech/.github/.github/workflows/validate-megalinter.yaml@1bd445d81e19641d4555ff7c989571576a69eafe # v26.12.17
     with:
       validate-workflow-queues: true

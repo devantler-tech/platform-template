@@ -48,7 +48,7 @@ jobs:
         # current via the custom regex manager in .github/renovate.json.
         env:
           # renovate: datasource=github-releases depName=devantler-tech/ksail extractVersion=^v(?<version>.+)$
-          KSAIL_VERSION: "7.218.6"
+          KSAIL_VERSION: "7.218.7"
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release download "v${KSAIL_VERSION}" --repo devantler-tech/ksail \

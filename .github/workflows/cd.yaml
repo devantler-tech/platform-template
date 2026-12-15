@@ -50,7 +50,7 @@ jobs:
         # cluster-update fixes; renovate keeps this pin current.
         env:
           # renovate: datasource=github-releases depName=devantler-tech/ksail extractVersion=^v(?<version>.+)$
-          KSAIL_VERSION: "7.218.6"
+          KSAIL_VERSION: "7.218.7"
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release download "v${KSAIL_VERSION}" --repo devantler-tech/ksail \
