@@ -49,8 +49,6 @@ spec:
                 - longhorn-system
                 - local-path-storage
                 - kubescape
-                - kubevirt
-                - cdi
                 - velero
                 - observability
           - resources:
@@ -105,8 +103,6 @@ spec:
                 - longhorn-system
                 - local-path-storage
                 - kubescape
-                - kubevirt
-                - cdi
                 - velero
                 - observability
           - resources:
@@ -137,8 +133,6 @@ spec:
                 - longhorn-system
                 - local-path-storage
                 - kubescape
-                - kubevirt
-                - cdi
                 - velero
                 - observability
           - resources:

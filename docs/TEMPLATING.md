@@ -192,6 +192,11 @@ DNS, OIDC issuer, networking, or storage layout differs. When changing the Talos
 version or extensions, keep them in lockstep with the `ksail.prod.yaml` pins — see
 [`rwx-storage.md`](rwx-storage.md) for the Image Factory schematic workflow.
 
+Before merging a template sync that retires KubeVirt and CDI, migrate any remaining
+virtual machines and data volumes. Flux prunes the objects it manages. Check for
+API definitions the operators left behind after reconciliation. Remove the old
+`talos/workers/kubevirt.yaml` patch from your instance separately.
+
 ### 3. Per-cluster overlay
 
 Each [`k8s/clusters/<env>/kustomization.yaml`](../k8s/clusters) carries two inputs in

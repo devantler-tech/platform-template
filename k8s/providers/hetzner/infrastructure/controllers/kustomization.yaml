@@ -2,14 +2,7 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
-  # Base controllers are listed explicitly (instead of the aggregate
-  # `../../../../bases/infrastructure/controllers/` include) so prod can opt
-  # OUT of controllers that are unused on Hetzner, freeing memory while the
-  # cluster is being right-sized. Disabled for now:
-  #   - kubevirt + cdi : no VirtualMachines / DataVolumes exist; virt-handler
-  #                      was crash-looping (1000+ restarts) with zero VMs.
-  # NOTE: a new base controller must be added to this list to reach prod.
-  # Local/CI (docker provider) still deploys the full base controller set.
+  # List each controller explicitly so additions to production are reviewed here.
   - ../../../../bases/infrastructure/controllers/auth-proxy/
   - ../../../../bases/infrastructure/controllers/cert-manager/
   - ../../../../bases/infrastructure/controllers/cilium/

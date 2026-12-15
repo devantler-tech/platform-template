@@ -1,9 +1,6 @@
 version: 1
 resource-roots: [k8s]
 patch-roots: ["talos*"]
-multi-resource-files:
-  - k8s/bases/infrastructure/controllers/cdi/cdi-operator.yaml
-  - k8s/bases/infrastructure/controllers/kubevirt/kubevirt-operator.yaml
 kind-prefix-exempt-files:
   - k8s/bases/bootstrap/variables-base-config-map.yaml
   - k8s/bases/bootstrap/variables-base-secret.enc.yaml

@@ -26,7 +26,7 @@ controllers to save resources (noted inline).
   logs, traces and incidents), Flux notifications for failed reconciliations and an
   off-cluster heartbeat; see [`dr/alerting.md`](dr/alerting.md)
 - **Backup / DR** — Velero with CloudNativePG backups to S3-compatible storage (Cloudflare R2 in prod); see [`dr/`](dr)
-- **Virtualization** — KubeVirt + CDI _(local/CI only; disabled on the Hetzner/prod overlay)_
+- **Future virtual machines** — Use [Talos Hypervisor](https://www.siderolabs.com/talos-hypervisor) when VM workloads are needed.
 - **Testing** — Testkube _(local/CI only; not deployed to prod)_
 
 ### Demo apps
