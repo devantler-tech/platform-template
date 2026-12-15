@@ -47,9 +47,9 @@ jobs:
         # validate against different ksail versions. Renovate keeps this pin
         # current via the custom regex manager in .github/renovate.json.
         env:
-          # renovate: datasource=github-releases depName=devantler-tech/ksail extractVersion=^v(?<version>.+)$
-          KSAIL_VERSION: "7.218.7"
           GH_TOKEN: ${{ github.token }}
+          # renovate: datasource=github-releases depName=devantler-tech/ksail extractVersion=^v(?<version>.+)$
+          KSAIL_VERSION: "7.218.8"
         run: |
           gh release download "v${KSAIL_VERSION}" --repo devantler-tech/ksail \
             --pattern "ksail_${KSAIL_VERSION}_linux_amd64.tar.gz" --output /tmp/ksail.tar.gz --clobber
