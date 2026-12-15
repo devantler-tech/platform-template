@@ -196,12 +196,12 @@ Existing instances with either operator need a staged retirement.
 
 1. Migrate any remaining virtual machines and preserve their disk data.
 2. Merge a separate change to the instance's GitOps source that removes any
-   `KubeVirt` and `CDI` custom resources while keeping their operators and API
-   definitions. Wait for Flux to reconcile and confirm the resources have finished
-   deleting. [Upstream KubeVirt deletion guide](https://kubevirt.io/user-guide/operations/updating_and_deletion/#deleting-kubevirt)
+    `KubeVirt` and `CDI` custom resources while keeping their operators and API
+    definitions. Wait for Flux to reconcile and confirm the resources have finished
+    deleting. [Upstream KubeVirt deletion guide](https://kubevirt.io/user-guide/operations/updating_and_deletion/#deleting-kubevirt)
 3. Merge the template sync to prune the remaining managed objects. Check for
-   API objects left behind by the operators after reconciliation. Remove the old
-   instance-owned `talos/workers/kubevirt.yaml` patch separately.
+    API objects left behind by the operators after reconciliation. Remove the old
+    instance-owned `talos/workers/kubevirt.yaml` patch separately.
 
 ### 3. Per-cluster overlay
 
