@@ -1,10 +1,9 @@
----
 name: 🚀 CD
 
-"on":
+on:
   push:
     tags:
-      - "v*"
+      - 'v*'
 
 permissions: {}
 
@@ -50,11 +49,9 @@ jobs:
         # cluster-update fixes; renovate keeps this pin current.
         env:
           # renovate: datasource=github-releases depName=devantler-tech/ksail extractVersion=^v(?<version>.+)$
-          KSAIL_VERSION: "7.218.2"
-          GH_TOKEN: ${{ github.token }}
+          KSAIL_VERSION: "7.218.6"
         run: |
-          gh release download "v${KSAIL_VERSION}" --repo devantler-tech/ksail \
-            --pattern "ksail_${KSAIL_VERSION}_linux_amd64.tar.gz" --output /tmp/ksail.tar.gz --clobber
+          curl -fsSL "https://github.com/devantler-tech/ksail/releases/download/v${KSAIL_VERSION}/ksail_${KSAIL_VERSION}_linux_amd64.tar.gz" -o /tmp/ksail.tar.gz
           tar -xzf /tmp/ksail.tar.gz -C /tmp
           sudo install /tmp/ksail /usr/local/bin/ksail
           ksail --version
@@ -155,7 +152,7 @@ jobs:
           COSIGN_VERSION: "3.1.6"
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
         with:
-          cosign-release: "v${{ env.COSIGN_VERSION }}"
+          cosign-release: 'v${{ env.COSIGN_VERSION }}'
 
       - name: 🔐 Configure GHCR auth (cosign + buildx + syft)
         # Pre-create ~/.docker/config.json instead of `cosign login` /
@@ -241,7 +238,7 @@ jobs:
           image: ghcr.io/${{ github.repository }}/manifests@${{ steps.cosign-sign.outputs.digest }}
           format: cyclonedx-json
           output-file: sbom.cdx.json
-          syft-version: "v${{ env.SYFT_VERSION }}"
+          syft-version: 'v${{ env.SYFT_VERSION }}'
           upload-artifact: false
 
       - name: 🪪 Attest SBOM (Sigstore via cosign keyless)
