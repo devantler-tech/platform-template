@@ -281,4 +281,4 @@ jobs:
         # Jobs) that previously only the system-test path emitted. kubectl uses
         # the Talos cert-based admin@prod kubeconfig, so no HCLOUD_TOKEN is
         # needed by the diagnostics themselves.
-        uses: devantler-tech/.github/actions/diagnose-flux@cd8e7102307d071ca4c42852aecb21148b575e9f # v26.10.1
+        uses: devantler-tech/.github/actions/diagnose-flux@b155208c9ede77fc0da9d390c30cdf8a18c9f5f6 # v26.12.20
