@@ -1,3 +1,4 @@
+---
 name: 🌱 Bootstrap
 
 # One-shot, fully-automated bootstrap for a NEW instance of this template.
@@ -28,7 +29,7 @@ name: 🌱 Bootstrap
 #   GitHub reserves the GITHUB_ prefix for Variables and Secrets, so the SSO
 #   App's credentials carry an SSO_ prefix.
 
-on:
+"on":
   workflow_dispatch:
     inputs:
       environment:
@@ -141,25 +142,27 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
-          if gh secret list --env prod 2>/dev/null | grep -q '^KUBE_CONFIG'; then
+          if gh secret list --env prod 2>/dev/null | grep '^KUBE_CONFIG' >/dev/null; then
             echo "::error::A 'prod' KUBE_CONFIG secret already exists — this repo looks bootstrapped. Tear down first (ksail cluster delete) and delete the secret to re-bootstrap."
             exit 1
           fi
 
       - name: ⚙️ Install tooling (ksail, sops, age, yq)
         env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           # ksail (release tarball — same method as cd.yaml)
-          curl -fsSL "https://github.com/devantler-tech/ksail/releases/download/v${KSAIL_VERSION}/ksail_${KSAIL_VERSION}_linux_amd64.tar.gz" -o /tmp/ksail.tar.gz
+          gh release download "v${KSAIL_VERSION}" --repo devantler-tech/ksail \
+            --pattern "ksail_${KSAIL_VERSION}_linux_amd64.tar.gz" --output /tmp/ksail.tar.gz --clobber
           tar -xzf /tmp/ksail.tar.gz -C /tmp
           sudo install /tmp/ksail /usr/local/bin/ksail
           ksail --version
           # sops + age (apt) and yq (preinstalled on ubuntu-latest)
           sudo apt-get update -qq && sudo apt-get install -y -qq age
           SOPS_VERSION=3.13.1
-          curl -fsSL "https://github.com/getsops/sops/releases/download/v${SOPS_VERSION}/sops-v${SOPS_VERSION}.linux.amd64" -o /tmp/sops
+          gh release download "v${SOPS_VERSION}" --repo getsops/sops \
+            --pattern "sops-v${SOPS_VERSION}.linux.amd64" --output /tmp/sops --clobber
           sudo install /tmp/sops /usr/local/bin/sops
           sops --version && age --version && yq --version
 
@@ -256,7 +259,7 @@ jobs:
           # above already requires it for prod.
           heartbeat_url_pattern='^https://hc-ping\.com/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
           if [ -n "${CLUSTER_HEARTBEAT_URL}" ] && \
-             [[ ! "${CLUSTER_HEARTBEAT_URL}" =~ ${heartbeat_url_pattern} ]]; then
+              [[ ! "${CLUSTER_HEARTBEAT_URL}" =~ ${heartbeat_url_pattern} ]]; then
             echo "::error::CLUSTER_HEARTBEAT_URL must be a canonical https://hc-ping.com/<lowercase-uuid> URL or be unset"
             exit 1
           fi

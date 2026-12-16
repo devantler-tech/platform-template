@@ -67,11 +67,11 @@ through the CD pipeline and validated in the merge queue by the CI pipeline
 
 ## How it runs: bootstrap vs. steady state
 
-| Phase | Trigger | KSail verb | Owns |
-|---|---|---|---|
-| **Bootstrap** | [`bootstrap.yaml`](../.github/workflows/bootstrap.yaml), run once manually | `ksail cluster create` | First provisioning of the cluster + credential write-back |
-| **Steady state — validate/deploy** | `ci.yaml` (PR validate + ephemeral Docker system test + merge-queue deploy) | `ksail cluster update` (idempotent) | Day-to-day changes via PRs |
-| **Steady state — release** | `cd.yaml` on a `v*` tag | `ksail cluster update` (idempotent) | Tagged releases to prod |
+| Phase                              | Trigger                                                                     | KSail verb                          | Owns                                                      |
+|------------------------------------|-----------------------------------------------------------------------------|-------------------------------------|-----------------------------------------------------------|
+| **Bootstrap**                      | [`bootstrap.yaml`](../.github/workflows/bootstrap.yaml), run once manually  | `ksail cluster create`              | First provisioning of the cluster + credential write-back |
+| **Steady state — validate/deploy** | `ci.yaml` (PR validate + ephemeral Docker system test + merge-queue deploy) | `ksail cluster update` (idempotent) | Day-to-day changes via PRs                                |
+| **Steady state — release**         | `cd.yaml` on a `v*` tag                                                     | `ksail cluster update` (idempotent) | Tagged releases to prod                                   |
 
 Bootstrap is **`cluster create`** (a genuine first-provisioning primitive that errors
 if the cluster already exists). Steady state is **`cluster update`** (idempotent
@@ -115,7 +115,7 @@ template-sync, so change them in the template. `.templatesyncignore` is the comp
 instance-owned paths, including exceptions inside template-owned folders, and each instance tailors
 them.
 
-```
+```text
 k8s/                    # All Kubernetes manifests
   bases/                # Shared base resources (TEMPLATE-OWNED; never edit from an overlay)
     bootstrap/          # Flux post-build substitution variables (base ConfigMap + SOPS secret)

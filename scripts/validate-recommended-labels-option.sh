@@ -30,13 +30,9 @@ assert_policy_absent() {
   local rendered_file="$1"
 
   yq eval-all -o=json '.' "${rendered_file}" |
-    jq -s -e --arg name "${policy_name}" '
-      [.[] | select(
-        type == "object"
-        and .apiVersion == "kyverno.io/v1"
-        and .kind == "ClusterPolicy"
-        and .metadata.name == $name
-      )] | length == 0
+    jq -L "${repo_root}/scripts" -s -e --arg name "${policy_name}" '
+      include "cluster-policies";
+      cluster_policies($name) | length == 0
     ' >/dev/null
 }
 
@@ -44,13 +40,9 @@ assert_policy_contract() {
   local rendered_file="$1"
 
   yq eval-all -o=json '.' "${rendered_file}" |
-    jq -s -e --arg name "${policy_name}" '
-      [.[] | select(
-        type == "object"
-        and .apiVersion == "kyverno.io/v1"
-        and .kind == "ClusterPolicy"
-        and .metadata.name == $name
-      )] as $policies
+    jq -L "${repo_root}/scripts" -s -e --arg name "${policy_name}" '
+      include "cluster-policies";
+      cluster_policies($name) as $policies
       | ($policies | length) == 1
         and (($policies[0].spec | keys | sort) == ["background", "rules"])
         and ($policies[0].spec.background == false)
@@ -96,7 +88,6 @@ assert_profile_contract() {
   local cluster="$2"
   local base_path="$3"
   local opt_in_path="$4"
-  local match_count
   local patch_body
 
   yq -o=json '.' "${profile_file}" |
@@ -107,30 +98,18 @@ assert_profile_contract() {
       and .resources == [$resource]
     ' >/dev/null
 
-  match_count="$(
-    yq '
-      [.patches[] | select(
-        .target.group == "kustomize.toolkit.fluxcd.io"
-        and .target.version == "v1"
-        and .target.kind == "Kustomization"
-        and .target.name == "infrastructure"
-        and .target.namespace == "flux-system"
-      )] | length
-    ' "${profile_file}"
-  )"
-  [[ "${match_count}" == "1" ]] || return 1
-
   patch_body="$(
-    yq -r '
-      .patches[] | select(
-        .target.group == "kustomize.toolkit.fluxcd.io"
-        and .target.version == "v1"
-        and .target.kind == "Kustomization"
-        and .target.name == "infrastructure"
-        and .target.namespace == "flux-system"
-      ) | .patch
-    ' "${profile_file}"
-  )"
+    yq -o=json '.' "${profile_file}" |
+      jq -er '
+        [.patches[] | select(
+          .target.group == "kustomize.toolkit.fluxcd.io"
+          and .target.version == "v1"
+          and .target.kind == "Kustomization"
+          and .target.name == "infrastructure"
+          and .target.namespace == "flux-system"
+        )] | select(length == 1) | .[0].patch | strings
+      '
+  )" || return 1
 
   [[ -n "${patch_body}" ]] || return 1
   yq -o=json '.' <<<"${patch_body}" |
@@ -244,21 +223,21 @@ baseline="${tmp_dir}/docker-recommended-labels.yaml"
 for mutation in background broad-kind overwrite-label missing-exclusion missing-name-guard; do
   mutated="${tmp_dir}/mutated-${mutation}.yaml"
   case "${mutation}" in
-    background)
-      expression='(select(.kind == "ClusterPolicy" and .metadata.name == "add-recommended-labels").spec.background) = true'
-      ;;
-    broad-kind)
-      expression='(select(.kind == "ClusterPolicy" and .metadata.name == "add-recommended-labels").spec.rules[0].match.any[0].resources.kinds[0]) = "Deployment"'
-      ;;
-    overwrite-label)
-      expression='(select(.kind == "ClusterPolicy" and .metadata.name == "add-recommended-labels").spec.rules[0].mutate.patchStrategicMerge.metadata.labels) = {"app": "{{ request.object.metadata.name || \u0027\u0027 }}"}'
-      ;;
-    missing-exclusion)
-      expression='del(select(.kind == "ClusterPolicy" and .metadata.name == "add-recommended-labels").spec.rules[0].exclude)'
-      ;;
-    missing-name-guard)
-      expression='del(select(.kind == "ClusterPolicy" and .metadata.name == "add-recommended-labels").spec.rules[0].preconditions.all[1])'
-      ;;
+  background)
+    expression='(select(.kind == "ClusterPolicy" and .metadata.name == "add-recommended-labels").spec.background) = true'
+    ;;
+  broad-kind)
+    expression='(select(.kind == "ClusterPolicy" and .metadata.name == "add-recommended-labels").spec.rules[0].match.any[0].resources.kinds[0]) = "Deployment"'
+    ;;
+  overwrite-label)
+    expression='(select(.kind == "ClusterPolicy" and .metadata.name == "add-recommended-labels").spec.rules[0].mutate.patchStrategicMerge.metadata.labels) = {"app": "{{ request.object.metadata.name || \u0027\u0027 }}"}'
+    ;;
+  missing-exclusion)
+    expression='del(select(.kind == "ClusterPolicy" and .metadata.name == "add-recommended-labels").spec.rules[0].exclude)'
+    ;;
+  missing-name-guard)
+    expression='del(select(.kind == "ClusterPolicy" and .metadata.name == "add-recommended-labels").spec.rules[0].preconditions.all[1])'
+    ;;
   esac
   yq eval-all "${expression}" "${baseline}" >"${mutated}"
   if assert_policy_contract "${mutated}"; then

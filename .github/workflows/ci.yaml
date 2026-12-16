@@ -1,5 +1,6 @@
+---
 name: ✅ CI
-on:
+"on":
   pull_request:
     branches: [main]
   merge_group:
@@ -12,6 +13,15 @@ concurrency:
   cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 
 jobs:
+  megalinter:
+    name: MegaLinter
+    if: github.event_name != 'workflow_dispatch'
+    permissions:
+      contents: read
+    uses: devantler-tech/.github/.github/workflows/validate-megalinter.yaml@1bd445d81e19641d4555ff7c989571576a69eafe # v26.12.17
+    with:
+      validate-workflow-queues: true
+
   verify-baseline:
     name: Require protected template main
     if: github.event_name == 'workflow_dispatch'
@@ -40,7 +50,7 @@ jobs:
     needs: verify-baseline
     permissions:
       contents: read
-    uses: devantler-tech/.github/.github/workflows/validate-megalinter.yaml@882e931c391d4f5df6b18950a10abade65b215c3 # v26.12.15
+    uses: devantler-tech/.github/.github/workflows/validate-megalinter.yaml@1bd445d81e19641d4555ff7c989571576a69eafe # v26.12.17
     with:
       validate-workflow-queues: true
 
@@ -193,7 +203,6 @@ jobs:
         if: always()
         run: ksail cluster delete || echo "⚠️ Cluster may not have been created"
 
-
   deploy-prod:
     name: 🚀 Deploy to Prod
     needs: [changes]
@@ -231,10 +240,12 @@ jobs:
         # v7.23.4 ships complete linux artifacts again and carries the
         # cluster-update fixes; renovate keeps this pin current.
         env:
+          GH_TOKEN: ${{ github.token }}
           # renovate: datasource=github-releases depName=devantler-tech/ksail extractVersion=^v(?<version>.+)$
           KSAIL_VERSION: "7.218.8"
         run: |
-          curl -fsSL "https://github.com/devantler-tech/ksail/releases/download/v${KSAIL_VERSION}/ksail_${KSAIL_VERSION}_linux_amd64.tar.gz" -o /tmp/ksail.tar.gz
+          gh release download "v${KSAIL_VERSION}" --repo devantler-tech/ksail \
+            --pattern "ksail_${KSAIL_VERSION}_linux_amd64.tar.gz" --output /tmp/ksail.tar.gz --clobber
           tar -xzf /tmp/ksail.tar.gz -C /tmp
           sudo install /tmp/ksail /usr/local/bin/ksail
           ksail --version
@@ -286,7 +297,7 @@ jobs:
         run: |
           # A missing admin@prod context means a malformed/incomplete kubeconfig,
           # not an unreachable cluster — surface that case distinctly.
-          if ! kubectl config get-contexts -o name | grep -qx 'admin@prod'; then
+          if ! contexts=$(kubectl config get-contexts -o name) || ! grep -Fxq 'admin@prod' <<<"$contexts"; then
             echo "::error::Restored kubeconfig has no 'admin@prod' context (ksail.prod.yaml's connection.context). KUBE_CONFIG looks malformed or incomplete — refresh it."
             exit 1
           fi
@@ -334,7 +345,7 @@ jobs:
           COSIGN_VERSION: "3.1.6"
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
         with:
-          cosign-release: 'v${{ env.COSIGN_VERSION }}'
+          cosign-release: "v${{ env.COSIGN_VERSION }}"
 
       - name: 🔐 Configure GHCR auth (cosign)
         # Pre-create ~/.docker/config.json so cosign + buildx imagetools resolve
@@ -393,7 +404,15 @@ jobs:
   ci-required-checks:
     name: CI - Required Checks
     runs-on: ubuntu-latest
-    needs: [changes, validate-naming, system-test, deploy-prod, validate-retired-links]
+    needs:
+      [
+        changes,
+        validate-naming,
+        system-test,
+        deploy-prod,
+        validate-retired-links,
+        megalinter,
+      ]
     if: always() && github.event_name != 'workflow_dispatch'
     permissions:
       actions: read
@@ -408,3 +427,4 @@ jobs:
             ${{ needs.system-test.result }}
             ${{ needs.deploy-prod.result }}
             ${{ needs.validate-retired-links.result }}
+            ${{ needs.megalinter.result == 'success' && 'success' || 'failure' }}

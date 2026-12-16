@@ -78,8 +78,9 @@ that silently moves every other consumer with it. Flux dependency order is
 
 ## Validation
 
-There is no traditional build/test/lint pipeline. **Static validation only — never
-run a cluster for maintenance.** Validate both clusters with KSail (schema-aware,
+Required CI runs a full MegaLinter scan on pull requests and merge groups, and a
+separate workflow scans protected `main`. **Static validation only — never run a
+cluster for maintenance.** Validate both clusters with KSail (schema-aware,
 applies Flux variable substitution, and does **not** start a cluster):
 
 ```bash

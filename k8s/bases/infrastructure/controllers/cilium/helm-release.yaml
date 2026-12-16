@@ -164,23 +164,23 @@ spec:
                   cpu: 50m
                   memory: 128Mi
               initContainers:
-              - command:
-                - /bin/sh
-                - -c
-                - |
-                  chown -R 1000:1000 /run/spire/data
-                  chown -R 1000:1000 /tmp/spire-server
-                image: docker.io/library/busybox:1.38.0@sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4
-                imagePullPolicy: IfNotPresent
-                name: chown
-                securityContext:
-                  runAsGroup: 0
-                  runAsUser: 0
-                volumeMounts:
-                - mountPath: /run/spire/data
-                  name: spire-data
-                - mountPath: /tmp/spire-server/private
-                  name: spire-server-socket
+                - command:
+                    - /bin/sh
+                    - -c
+                    - |
+                      chown -R 1000:1000 /run/spire/data
+                      chown -R 1000:1000 /tmp/spire-server
+                  image: docker.io/library/busybox:1.38.0@sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4
+                  imagePullPolicy: IfNotPresent
+                  name: chown
+                  securityContext:
+                    runAsGroup: 0
+                    runAsUser: 0
+                  volumeMounts:
+                    - mountPath: /run/spire/data
+                      name: spire-data
+                    - mountPath: /tmp/spire-server/private
+                      name: spire-server-socket
               # The chart's cilium-init bootstrap container reaches the SPIRE
               # admin socket through /proc/<pid>/root. Ptrace access requires
               # its UID/GID to match spire-server, so set the identity at pod

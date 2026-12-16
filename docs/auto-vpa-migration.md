@@ -73,9 +73,9 @@ Reverse the order:
 
 1. Unregister the catalog form and wait until this returns no resources:
 
-   ```bash
-   kubectl get vpa -A -l 'generate.kyverno.io/policy-name in (auto-vpa-deployment,auto-vpa-statefulset,auto-vpa-daemonset)'
-   ```
+    ```bash
+    kubectl get vpa -A -l 'generate.kyverno.io/policy-name in (auto-vpa-deployment,auto-vpa-statefulset,auto-vpa-daemonset)'
+    ```
 
 2. Register `best-practices/auto-vpa.yaml` again.
 

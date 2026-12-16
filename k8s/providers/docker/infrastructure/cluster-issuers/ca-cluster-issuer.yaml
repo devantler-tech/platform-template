@@ -1,3 +1,4 @@
+---
 # CA ClusterIssuer backed by an auto-generated self-signed CA.
 # cert-manager creates the CA key pair via the Certificate resource in
 # ca-certificate.yaml (issued by the bootstrap selfsigned ClusterIssuer).

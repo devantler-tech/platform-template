@@ -1,7 +1,7 @@
 ---
 name: 🗂️ Stale Issue Triage
 
-on:
+"on":
   pull_request:
     paths: [.github/workflows/stale-issues.yaml]
   schedule:

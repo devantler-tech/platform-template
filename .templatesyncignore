@@ -23,6 +23,7 @@ SECURITY.md
 
 # --- CI / release / dependency config the instance tailors ---
 .github/workflows/ci.yaml
+.github/workflows/validate-main-megalinter.yaml
 # Documentation scan scope and historical exceptions belong to each consumer.
 .github/retired-repo-links.json
 .github/dependabot.yml
@@ -31,6 +32,7 @@ SECURITY.md
 .github/manifest-naming.local.yaml
 .releaserc
 .gitignore
+.mega-linter.yml
 .cspell.json
 .policyignore
 

@@ -11,12 +11,12 @@ dedicated, locked-down namespace.
 There are two halves to onboarding, in two repos:
 
 1. **The tenant repo** — created from the
-   [`application-template`](https://github.com/devantler-tech/application-template)
-   with platform tenancy, which ships the shared CI/CD plumbing and keeps it current via
-   [template-sync](https://github.com/AndreasAugustin/actions-template-sync).
+    [`application-template`](https://github.com/devantler-tech/application-template)
+    with platform tenancy, which ships the shared CI/CD plumbing and keeps it current via
+    [template-sync](https://github.com/AndreasAugustin/actions-template-sync).
 2. **The platform registration** — a small directory in *this* repo under
-   `k8s/bases/apps/<tenant>/` that grants the tenant a namespace, identity, RBAC,
-   network policy, and the Flux resources that pull its artifact.
+    `k8s/bases/apps/<tenant>/` that grants the tenant a namespace, identity, RBAC,
+    network policy, and the Flux resources that pull its artifact.
 
 > Use one of the bundled demo apps in [`k8s/bases/apps/`](../k8s/bases/apps) (e.g.
 > `whoami/`) as a starting reference for the platform-side registration directory.
@@ -96,12 +96,12 @@ Tenant app secrets come from **OpenBao** via **External Secrets** — not SOPS.
 
 ## 4. How publishing & trust fit together
 
-On every `v*` tag, the tenant’s `cd.yaml` calls the
-[`publish-app.yaml`](https://github.com/devantler-tech/actions/blob/main/.github/workflows/publish-app.yaml)
-reusable workflow, which builds and pushes the image, pins its digest into
+On every release tag, the tenant’s `cd.yaml` runs the
+[`publish-app` action](https://github.com/devantler-tech/.github/tree/main/actions/publish-app).
+The action builds and pushes the image, pins its digest into
 `deploy/deployment.yaml`, pushes the manifests as an OCI artifact, and
 **cosign-signs** both (keyless, via GitHub OIDC). The platform’s `OCIRepository` (§5)
-**verifies** that signature against the `publish-app.yaml` identity, so only artifacts
+**verifies** that signature against the tenant’s `cd.yaml` identity on the release tag. Only artifacts
 produced by that trusted workflow are ever reconciled onto the cluster.
 
 > Tags come from `release.yaml` → semantic-release: merge Conventional-Commit PRs to
@@ -111,21 +111,21 @@ produced by that trusted workflow are ever reconciled onto the cluster.
 
 Add `k8s/bases/apps/<tenant>/` with:
 
-| File | Purpose |
-|---|---|
-| `kustomization.yaml` | Kustomize entrypoint listing the resources in this directory |
-| `namespace.yaml` | Namespace, `pod-security.kubernetes.io/enforce: restricted` |
-| `service-account.yaml` | SA with `automountServiceAccountToken: false` + `imagePullSecrets: [ghcr-auth]` |
-| `role-binding.yaml` | Binds the SA to the `edit` ClusterRole in the namespace |
+| File                         | Purpose                                                                                        |
+|------------------------------|------------------------------------------------------------------------------------------------|
+| `kustomization.yaml`         | Kustomize entrypoint listing the resources in this directory                                   |
+| `namespace.yaml`             | Namespace, `pod-security.kubernetes.io/enforce: restricted`                                    |
+| `service-account.yaml`       | SA with `automountServiceAccountToken: false` + `imagePullSecrets: [ghcr-auth]`                |
+| `role-binding.yaml`          | Binds the SA to the `edit` ClusterRole in the namespace                                        |
 | `cilium-network-policy.yaml` | Cilium policy: ingress from the Gateway on the app port; egress DNS (+ CNPG/metrics if needed) |
-| `secret-ghcr-auth.enc.yaml` | SOPS-encrypted registry pull secret (`ghcr-auth`) |
-| `oci-repository.yaml` | `OCIRepository` (semver `>=1.0.0`, cosign `verify`) |
-| `flux-kustomization.yaml` | Flux `Kustomization` (prune, `serviceAccountName: <tenant>`) |
+| `secret-ghcr-auth.enc.yaml`  | SOPS-encrypted registry pull secret (`ghcr-auth`)                                              |
+| `oci-repository.yaml`        | `OCIRepository` (semver `>=1.0.0`, cosign `verify`)                                            |
+| `flux-kustomization.yaml`    | Flux `Kustomization` (prune, `serviceAccountName: <tenant>`)                                   |
 
 In `oci-repository.yaml`, set the `name`/`namespace`/`url`
-(`oci://ghcr.io/<owner>/<tenant>/manifests`) and keep the `verify` block pointing at
-`publish-app.yaml`. No Flux `spec.decryption` is needed — tenant secrets are delivered
-by External Secrets from OpenBao (§3), not SOPS-encrypted inside the artifact.
+(`oci://ghcr.io/<owner>/<tenant>/manifests`) and keep the `verify` block matching the
+tenant’s `.github/workflows/cd.yaml` on its release tags. External Secrets delivers
+tenant secrets from OpenBao (§3), so this artifact requires no Flux `spec.decryption`.
 
 Finally, add the directory to
 [`k8s/bases/apps/kustomization.yaml`](../k8s/bases/apps/kustomization.yaml):

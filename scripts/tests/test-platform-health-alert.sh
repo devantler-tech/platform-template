@@ -123,7 +123,8 @@ fixture /apis/cert-manager.io/v1/certificates "{\"items\":[
   {\"metadata\":{\"namespace\":\"gateway\",\"name\":\"fine\"},\"status\":{\"notAfter\":\"$(hours_ago -400)\"}},
   {\"metadata\":{\"namespace\":\"gateway\",\"name\":\"pending\"},\"status\":{}}]}"
 run_check || fail "problem run failed: $(cat "${test_dir}/out")"
-expected="$(cat <<EOF
+expected="$(
+  cat <<EOF
 • Velero schedule \`velero/failing\`: latest backup \`failing-2\` is PartiallyFailed
 • Velero schedule \`velero/stale\`: no completed backup since 2026-11-09T09:00:00Z
 • Velero schedule \`velero/never\`: no completed backup since $(hours_ago 27)

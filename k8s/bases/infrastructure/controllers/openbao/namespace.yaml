@@ -1,3 +1,4 @@
+---
 # OpenBao is enforced at PSS 'baseline' instead of the cluster-default
 # 'restricted'. This mirrors what the docker provider already shipped as
 # a namespace patch and what prod runs with.

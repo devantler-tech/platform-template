@@ -1,0 +1,17 @@
+---
+name: Validate MegaLinter on main
+"on":
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  megalinter:
+    name: MegaLinter
+    if: github.repository_id == '1258460624' && github.ref_protected
+    permissions:
+      contents: read
+    uses: devantler-tech/.github/.github/workflows/validate-megalinter.yaml@1bd445d81e19641d4555ff7c989571576a69eafe # v26.12.17
+    with:
+      validate-workflow-queues: true

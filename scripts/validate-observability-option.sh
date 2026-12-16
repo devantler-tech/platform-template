@@ -116,7 +116,7 @@ flux_path() {
     jq -s -r \
       --arg name "${name}" \
       '[.[] | select(type == "object" and .kind == "Kustomization" and .metadata.namespace == "flux-system" and .metadata.name == $name)] |
-       if length == 1 then .[0].spec.path else "invalid-count:\(length)" end'
+        if length == 1 then .[0].spec.path else "invalid-count:\(length)" end'
 }
 
 # Fails when a Flux Kustomization does not point at the expected profile path.
@@ -262,7 +262,9 @@ assert_coroot_heartbeat_contract() {
   heartbeat_count="$(resource_count "${rendered_path}" CronJob observability cluster-heartbeat)"
   cronjob_contract="$(
     yq eval-all -o=json '.' "${rendered_path}" |
-      jq -s --arg source_image "${source_image}" '[.[] |
+      jq -L "${repo_root}/scripts" -s --arg source_image "${source_image}" '
+        include "heartbeat";
+        [.[] |
         select(.kind == "CronJob" and .metadata.namespace == "observability" and .metadata.name == "cluster-heartbeat") |
         select(.spec.schedule == "*/5 * * * *") |
         select(.spec.concurrencyPolicy == "Forbid") |
@@ -276,22 +278,17 @@ assert_coroot_heartbeat_contract() {
         select($pod.restartPolicy == "Never" and $pod.automountServiceAccountToken == false) |
         select($pod.priorityClassName == "platform-critical") |
         select($pod.securityContext.runAsNonRoot == true and $pod.securityContext.runAsUser == 65532) |
+        select($pod.securityContext.fsGroup == 65532) |
         select($pod.securityContext.seccompProfile.type == "RuntimeDefault") |
+        select($pod.volumes == [{
+          "name":"heartbeat-url",
+          "secret":{"secretName":"cluster-heartbeat","defaultMode":288,"items":[{"key":"url","path":"url"}]}
+        }]) |
         select($pod.containers | length == 1) |
         $pod.containers[0] as $container |
         select($container.name == "heartbeat") |
         select($container.image == $source_image) |
-        select($container.command == [
-          "/bin/sh",
-          "-c"
-        ]) |
-        select($container.args == [
-          "printf '\''url = \"%s\"\\n'\'' \"$HEARTBEAT_URL\" | curl --config - -sf --max-time 10 --retry 3 --retry-delay 2 --retry-all-errors --retry-connrefused || true"
-        ]) |
-        select($container.env == [{
-          "name":"HEARTBEAT_URL",
-          "valueFrom":{"secretKeyRef":{"name":"cluster-heartbeat","key":"url"}}
-        }]) |
+        select($container | has_heartbeat_command) |
         select($container.securityContext.allowPrivilegeEscalation == false) |
         select($container.securityContext.readOnlyRootFilesystem == true) |
         select($container.securityContext.runAsNonRoot == true and $container.securityContext.runAsUser == 65532 and $container.securityContext.runAsGroup == 65532) |
@@ -403,17 +400,12 @@ assert_coroot_heartbeat_substitution() {
 
   cronjob_matches="$(
     yq eval-all -o=json '.' "${substituted_path}" |
-      jq -s --arg heartbeat_url "${heartbeat_url}" '[.[] |
+      jq -L "${repo_root}/scripts" -s '
+        include "heartbeat";
+        [.[] |
         select(.kind == "CronJob" and .metadata.namespace == "observability" and .metadata.name == "cluster-heartbeat") |
-        .spec.jobTemplate.spec.template.spec.containers[0] as $container |
-        select($container.command == ["/bin/sh", "-c"]) |
-        select($container.args == [
-          "printf '\''url = \"%s\"\\n'\'' \"$HEARTBEAT_URL\" | curl --config - -sf --max-time 10 --retry 3 --retry-delay 2 --retry-all-errors --retry-connrefused || true"
-        ]) |
-        select($container.env == [{
-          "name":"HEARTBEAT_URL",
-          "valueFrom":{"secretKeyRef":{"name":"cluster-heartbeat","key":"url"}}
-        }])] | length'
+        .spec.jobTemplate.spec.template.spec.containers[0] |
+        select(has_heartbeat_command)] | length'
   )"
   secret_matches="$(
     yq eval-all -o=json '.' "${substituted_path}" |
@@ -555,12 +547,22 @@ assert_platform_health_alert_contract() {
           .[0].metadata.annotations["kustomize.toolkit.fluxcd.io/substitute"] == "disabled" and
           (.[0].spec.jobTemplate.spec.template.spec as $pod |
             $pod.serviceAccountName == "platform-health-alert" and
+            $pod.automountServiceAccountToken == false and
             $pod.securityContext.runAsNonRoot == true and
             ($pod.containers | length == 1) and
             $pod.containers[0].securityContext.readOnlyRootFilesystem == true and
             $pod.containers[0].securityContext.allowPrivilegeEscalation == false and
             ($pod.containers[0].image | test("@sha256:[0-9a-f]{64}$")) and
             ($pod.containers[0].env // [] | map(.valueFrom // empty) | length == 0) and
+            ($pod.containers[0].volumeMounts | any(
+              . == {"name":"health-check-api","mountPath":"/var/run/secrets/kubernetes.io/serviceaccount","readOnly":true})) and
+            ([$pod.volumes[] | select(.projected != null)] == [{
+              "name":"health-check-api",
+              "projected":{"sources":[
+                {"serviceAccountToken":{"path":"token"}},
+                {"configMap":{"name":"kube-root-ca.crt","items":[{"key":"ca.crt","path":"ca.crt"}]}}
+              ]}
+            }]) and
             ([$pod.volumes[] | select(.secret != null) | .secret] == [{"secretName":"platform-health-alert-webhook","defaultMode":288}]) and
             # The pod must stay outside the heartbeat carve-out, so the namespace-wide
             # allow-coroot policy below selects it.
@@ -807,12 +809,12 @@ policy_rules_without_namespace_exclusion() {
       --arg policy_name "${policy_name}" \
       --arg namespace "${namespace}" \
       '[.[] | select(type == "object" and .kind == "ClusterPolicy" and .metadata.name == $policy_name)] as $policies |
-       if ($policies | length) != 1 then
-         "invalid-policy-count:\($policies | length)"
-       else
-         [$policies[0].spec.rules[] |
+        if ($policies | length) != 1 then
+          "invalid-policy-count:\($policies | length)"
+        else
+          [$policies[0].spec.rules[] |
           select(([.exclude.any[]?.resources.namespaces[]?] | index($namespace)) == null)] | length
-       end'
+        end'
 }
 
 # Verifies that every rule in a policy excludes the selected namespace.

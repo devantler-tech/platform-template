@@ -1,3 +1,4 @@
+---
 # Flags any controller or autoscaler ceiling that would run MORE than 3 pods of
 # one Deployment, StatefulSet or ReplicaSet -- the inverse of
 # validate-replica-floor, which together bound each workload's pod count:

@@ -10,17 +10,16 @@ reach `prod`.
 
 1. `ksail cluster create` and reconcile all workloads.
 2. Wait for **Velero** + **MinIO** (the local R2 stand-in) to be ready
-   and `BackupStorageLocation/default` `Available`.
+    and `BackupStorageLocation/default` `Available`.
 3. Create a marker `Namespace`/`ConfigMap` carrying the GitHub
-   `run-id` and `sha` (so identity can be proved later).
+    `run-id` and `sha` (so identity can be proved later).
 4. `velero backup create` against the marker namespace, `--wait` for
-   `Completed`.
-5. **Simulate data loss**: delete the marker namespace (`kubectl delete
-   namespace`).
+    `Completed`.
+5. **Simulate data loss**: delete the marker namespace (`kubectl delete namespace`).
 6. Assert the marker namespace does **not** exist after deletion.
 7. `velero restore create --from-backup ... --wait` for `Completed`.
 8. Assert the marker `ConfigMap` is back and `data.run-id` matches the
-   current `GITHUB_RUN_ID`.
+    current `GITHUB_RUN_ID`.
 9. Tear down the cluster (`if: always()`).
 
 > **Why namespace deletion instead of full cluster rebuild?** MinIO runs

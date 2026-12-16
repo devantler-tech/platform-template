@@ -1,3 +1,4 @@
+---
 # Validates that pods in non-infrastructure namespaces comply with
 # Pod Security Standards (restricted profile). Works in tandem with
 # the add-security-context mutation policy:

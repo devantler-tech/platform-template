@@ -1,3 +1,4 @@
+---
 # Mutates the `default` ServiceAccount in every namespace to set
 # `automountServiceAccountToken: false`, so any Pod that doesn't request
 # its own ServiceAccount won't have an API token mounted.

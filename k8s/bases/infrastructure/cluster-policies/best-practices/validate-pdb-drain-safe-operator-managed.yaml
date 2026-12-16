@@ -1,3 +1,4 @@
+---
 # The consumer exclusion for the shared catalog's validate-pdb-drain-safe
 # (devantler-tech/kyverno-policies, pinned in ../kustomization.yaml). The
 # catalog policy audits every PodDisruptionBudget that sets minAvailable; it
@@ -33,4 +34,4 @@ spec:
           object.metadata.name == 'kyverno-admission-controller') ||
         (object.metadata.?namespace.orValue('') == 'longhorn-system' &&
           (object.metadata.name.matches('^instance-manager-.+$') ||
-           object.metadata.name in ['csi-attacher', 'csi-provisioner']))
+            object.metadata.name in ['csi-attacher', 'csi-provisioner']))

@@ -21,7 +21,7 @@ spec:
     # static node counts still apply on `cluster create`.
     autoscaler:
       node:
-        enabled: true
+        enabled: Enabled
         expander: LeastWaste
         # Whole-cluster ceiling: 3 control planes + 4 static workers + up to
         # 2 autoscaled nodes. Keep it one below the Hetzner server limit

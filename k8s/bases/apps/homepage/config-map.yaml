@@ -130,9 +130,9 @@ data:
         - skills.sh:
             - icon: mdi-certificate-outline
               href: https://skills.sh
-        - lllm-stats.com:
+        - LLM Stats:
             - icon: mdi-chart-bar
-              href: https://lllm-stats.com
+              href: https://llm-stats.com
     - Kubernetes:
         - ArtifactHUB:
             - icon: si-artifacthub-#417598

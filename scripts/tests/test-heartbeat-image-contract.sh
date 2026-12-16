@@ -16,7 +16,8 @@ source "${test_dir}/assertions.sh"
 kubectl kustomize "${source_root}/k8s/providers/docker/apps" >"${test_dir}/apps.yaml"
 kubectl kustomize "${source_root}/k8s/providers/docker/infrastructure/controllers" >"${test_dir}/controllers.yaml"
 repo_root="${test_dir}/source"
-mkdir -p "${repo_root}/k8s/bases/apps/cluster-heartbeat"
+mkdir -p "${repo_root}/scripts" "${repo_root}/k8s/bases/apps/cluster-heartbeat"
+cp "${source_root}/scripts/heartbeat.jq" "${repo_root}/scripts/"
 source_manifest="${repo_root}/k8s/bases/apps/cluster-heartbeat/cron-job.yaml"
 cp "${source_root}/k8s/bases/apps/cluster-heartbeat/cron-job.yaml" "${source_manifest}"
 
@@ -55,4 +56,14 @@ for invalid_image in \
   expect_rejected 'an unapproved registry, floating tag or invalid digest'
 done
 
-printf 'PASS: heartbeat accepts reviewed pinned source updates and rejects five invalid image cases\n'
+set_images "${current_image}" "${current_image}"
+heartbeat_pod='. | select(.kind == "CronJob" and .metadata.name == "cluster-heartbeat") | .spec.jobTemplate.spec.template.spec'
+yq "(${heartbeat_pod} | .volumes[0].secret.secretName) = \"other-secret\"" "${test_dir}/apps.yaml" >"${test_dir}/mutated-apps.yaml"
+expect_rejected 'an unexpected heartbeat Secret'
+yq "del(${heartbeat_pod} | .containers[0].volumeMounts)" "${test_dir}/apps.yaml" >"${test_dir}/mutated-apps.yaml"
+expect_rejected 'a heartbeat container without the Secret volume mount'
+yq "(${heartbeat_pod} | .containers[0].env) = [{\"name\": \"HEARTBEAT_URL\", \"value\": \"placeholder\"}]" \
+  "${test_dir}/apps.yaml" >"${test_dir}/mutated-apps.yaml"
+expect_rejected 'a heartbeat URL injected through the environment'
+
+printf 'PASS: heartbeat rejects invalid image pins and requires the read-only Secret mount\n'

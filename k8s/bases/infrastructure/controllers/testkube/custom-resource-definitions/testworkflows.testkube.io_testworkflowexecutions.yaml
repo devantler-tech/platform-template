@@ -198,7 +198,7 @@ spec:
                               format: date-time
                               type: string
                             status:
-                              description: TestWorkfloStepwStatus has step status of TestWorkflow
+                              description: TestWorkflowStepStatus has step status of TestWorkflow
                               type: string
                           type: object
                         pausedMs:
@@ -275,7 +275,7 @@ spec:
                                 format: date-time
                                 type: string
                               status:
-                                description: TestWorkfloStepwStatus has step status of TestWorkflow
+                                description: TestWorkflowStepStatus has step status of TestWorkflow
                                 type: string
                             type: object
                           type: object

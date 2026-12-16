@@ -1,3 +1,4 @@
+---
 # Idempotent Job that initializes and configures OpenBao:
 #
 # Init containers:
@@ -52,11 +53,15 @@ spec:
         app: vault-config
     spec:
       serviceAccountName: vault-config
+      automountServiceAccountToken: false
       restartPolicy: OnFailure
       securityContext:
-        runAsUser: 100
-        runAsGroup: 1000
-        fsGroup: 1000
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
       volumes:
         - name: unseal-keys
           secret:
@@ -69,10 +74,34 @@ spec:
           secret:
             secretName: vault-config-oidc
             optional: true
+        - name: credential-store-cache
+          emptyDir: {}
+        # Only the credential store needs Kubernetes API access.
+        - name: credential-store-api
+          projected:
+            sources:
+              - serviceAccountToken:
+                  path: token
+              - configMap:
+                  name: kube-root-ca.crt
+                  items:
+                    - key: ca.crt
+                      path: ca.crt
+              - downwardAPI:
+                  items:
+                    - path: namespace
+                      fieldRef:
+                        apiVersion: v1
+                        fieldPath: metadata.namespace
       initContainers:
         # --- 1. Auto-init + unseal ---
         - name: vault-init
           image: quay.io/openbao/openbao:2.5.3@sha256:fdc6da21ca6963560c32336fd7feb9cf2d5e52668f1a1647205a4b41171f0806
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
           env:
             - name: BAO_ADDR
               value: http://openbao.openbao.svc.cluster.local:8200
@@ -87,6 +116,7 @@ spec:
               cpu: 10m
               memory: 32Mi
             limits:
+              cpu: 250m
               memory: 64Mi
           command:
             - /bin/sh
@@ -150,15 +180,26 @@ spec:
         # --- 2. Persist credentials in K8s Secret (only on fresh init) ---
         - name: store-keys
           image: alpine/k8s:1.37.3@sha256:13dc944ef9f90986517337e9145e0f25457a825ff2b5c285e06252542326e5aa
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
           volumeMounts:
             - name: shared
               mountPath: /shared
+              readOnly: true
+            - name: credential-store-cache
+              mountPath: /tmp
+            - name: credential-store-api
+              mountPath: /var/run/secrets/kubernetes.io/serviceaccount
               readOnly: true
           resources:
             requests:
               cpu: 10m
               memory: 64Mi
             limits:
+              cpu: 250m
               memory: 256Mi
           command:
             - /bin/sh
@@ -166,11 +207,11 @@ spec:
             - |
               if [ -f /shared/newly-initialized ]; then
                 echo "Storing vault credentials in openbao-unseal Secret..."
-                kubectl create secret generic openbao-unseal \
+                kubectl --cache-dir=/tmp/kubectl-cache create secret generic openbao-unseal \
                   --namespace=openbao \
                   --from-file=unseal-key=/shared/unseal-key \
                   --from-file=root-token=/shared/root-token \
-                  --dry-run=client -o yaml | kubectl apply -f -
+                  --dry-run=client -o yaml | kubectl --cache-dir=/tmp/kubectl-cache apply -f -
                 echo "Secret openbao-unseal created."
               else
                 echo "Vault was already initialized — no new keys to store."
@@ -178,6 +219,11 @@ spec:
       containers:
         - name: vault-config
           image: quay.io/openbao/openbao:2.5.3@sha256:fdc6da21ca6963560c32336fd7feb9cf2d5e52668f1a1647205a4b41171f0806
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
           env:
             - name: BAO_ADDR
               value: http://openbao.openbao.svc.cluster.local:8200
@@ -193,6 +239,7 @@ spec:
               cpu: 10m
               memory: 32Mi
             limits:
+              cpu: 250m
               memory: 64Mi
           command:
             - /bin/sh
