@@ -1,0 +1,14 @@
+---
+# The Cilium policy grants the workload's required egress.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: cert-approver-egress-default
+  namespace: kubelet-serving-cert-approver
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: kubelet-serving-cert-approver
+      app.kubernetes.io/name: kubelet-serving-cert-approver
+  policyTypes:
+    - Egress

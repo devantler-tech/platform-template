@@ -20,6 +20,7 @@ resources:
   - deployment.yaml
   - pod-disruption-budget.yaml
   - cilium-network-policy.yaml
+  - network-policy.yaml
 # Pin the image by digest here rather than in the vendored deployment.yaml, so
 # those bytes stay upstream's. Renders as `:<newTag>@<digest>`; the digest is
 # the release's multi-arch image index.
