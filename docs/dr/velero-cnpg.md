@@ -57,17 +57,16 @@ substituted into both the Velero and CNPG secrets at Flux apply time.
   `Cluster` next to it that references this secret and the shared `${r2_*}`
   variables.
 
-## Local clusters: MinIO replaces R2
+## Local S3 storage
 
-Same Velero install, different backend. Local uses an in-cluster
-**Bitnami MinIO** chart (single replica, ephemeral storage) so the entire
-S3 code path runs end-to-end in CI. The redirection happens via Flux
-variable overrides in `k8s/clusters/local/bootstrap/`:
+The local Docker cluster runs a single SeaweedFS replica with ephemeral storage.
+Velero and CNPG use its S3 endpoint through the Flux variable overrides in
+`k8s/clusters/local/bootstrap/`.
 
 | Variable               | Local value                                       |
 | ---------------------- | ------------------------------------------------- |
 | `r2_endpoint`          | `http://minio.minio.svc.cluster.local:9000`       |
-| `r2_region`            | `us-east-1` (MinIO ignores; Velero requires)      |
+| `r2_region`            | `us-east-1`                                     |
 | `r2_bucket`            | `platform-backups`                                |
 | `r2_access_key_id`     | `minio` (SOPS-encrypted)                          |
 | `r2_secret_access_key` | `minio-local-development-only` (SOPS-encrypted)   |
@@ -78,11 +77,9 @@ This is the whole point of the substitution layer: the CI restore drill
 exercises the *exact* same `velero backup` / `velero restore` calls
 that an operator would run against R2 in prod.
 
-The MinIO credentials are hard-coded local-only secrets. They are
-SOPS-encrypted at rest per the platform-wide rule, but they are not
-sensitive — the bucket is in-cluster and ephemeral, accessible only from
-inside the local Docker cluster, and is wiped on every
-`ksail cluster delete`.
+The deployment and bucket Job mount the local development credentials. The
+bucket lives inside the Docker cluster, and deleting the cluster removes its
+contents.
 
 ## Operator commands (post-install)
 
