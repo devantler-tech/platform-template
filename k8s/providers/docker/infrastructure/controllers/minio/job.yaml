@@ -1,0 +1,81 @@
+---
+# Create the bucket Velero and CNPG use after the local S3 endpoint is ready.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: minio-create-bucket
+  namespace: minio
+spec:
+  backoffLimit: 20
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: OnFailure
+      # The bucket-creation Job runs the mc client only; it never calls the
+      # Kubernetes API, so it needs no ServiceAccount token (kubescape C-0034).
+      automountServiceAccountToken: false
+      # The client runs as an unmapped UID and stores its config in an emptyDir.
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        # Owns the mounted credential (0440) so UID 65532 can read it.
+        fsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: mc
+          image: quay.io/minio/aistor/mc:RELEASE.2026-03-12T04-18-55Z@sha256:6c33dc0fbf65c362be95003cd010ed95a41c556500833ea139f86de40c4c4e9f
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            readOnlyRootFilesystem: true
+          # No credential here (checkov CKV_K8S_35). The root credential arrives
+          # as the mounted `credentials.json` below and is read once, by mc
+          # itself. `MC_CONFIG_DIR` carries a path, not a secret.
+          env:
+            - name: MC_CONFIG_DIR
+              value: /tmp/.mc
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 128Mi
+          volumeMounts:
+            - name: mc-config
+              mountPath: /tmp/.mc
+            - name: minio-credentials
+              mountPath: /etc/minio-credentials
+              readOnly: true
+          command:
+            - /bin/sh
+            - -c
+            - |
+              set -e
+
+              # Import the credentials from the mounted Secret.
+              mc alias import local /etc/minio-credentials/credentials.json
+
+              # Creating the bucket is the first request to the S3 endpoint.
+              until mc mb --ignore-existing local/platform-backups; do
+                sleep 2
+              done
+
+              mc ls local/
+      volumes:
+        - name: mc-config
+          # Memory-backed: `alias import` writes the imported credential into
+          # mc's config here, and an emptyDir defaults to node disk.
+          emptyDir:
+            medium: Memory
+        - name: minio-credentials
+          secret:
+            secretName: minio-root-credentials
+            items:
+              - key: credentials.json
+                path: credentials.json
+            defaultMode: 0440
