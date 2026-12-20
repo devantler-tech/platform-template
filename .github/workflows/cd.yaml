@@ -111,7 +111,7 @@ jobs:
         run: |
           # A missing admin@prod context means a malformed/incomplete kubeconfig,
           # not an unreachable cluster — surface that case distinctly.
-          if ! kubectl config get-contexts -o name | grep -qx 'admin@prod'; then
+          if ! contexts=$(kubectl config get-contexts -o name) || ! grep -Fxq 'admin@prod' <<< "$contexts"; then
             echo "::error::Restored kubeconfig has no 'admin@prod' context (ksail.prod.yaml's connection.context). KUBE_CONFIG looks malformed or incomplete — refresh it."
             exit 1
           fi
