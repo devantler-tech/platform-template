@@ -17,11 +17,11 @@ contents, and Postgres data.
                 └─────────────────────────────────────┘
                               ▲           ▲
                               │           │
-                       ┌──────┴───┐  ┌────┴───────────────┐
-                       │ Velero   │  │ CloudNativePG      │
-                       │ Kopia    │  │ Cluster + Barman   │
-                       │ uploader │  │ (per-Cluster)      │
-                       └──────────┘  └────────────────────┘
+                      ┌───────┴───┐  ┌────┴───────────────┐
+                      │ Velero    │  │ CloudNativePG      │
+                      │ Kopia     │  │ Cluster + Barman   │
+                      │ uploader  │  │ (per-Cluster)      │
+                      └───────────┘  └────────────────────┘
 ```
 
 Credentials are SOPS-encrypted in `variables-base-secret.enc.yaml` and

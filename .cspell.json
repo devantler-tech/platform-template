@@ -335,6 +335,14 @@
         "Stepw",
         "Workflo"
       ]
+    },
+    {
+      "filename": [".cspell.json", "k8s/providers/docker/infrastructure/controllers/minio/deployment.yaml"],
+      "words": ["chrislusf", "logtostderr", "seaweedfs"]
+    },
+    {
+      "filename": [".cspell.json", "k8s/providers/docker/infrastructure/controllers/minio/job.yaml"],
+      "words": ["aistor"]
     }
   ]
 }
