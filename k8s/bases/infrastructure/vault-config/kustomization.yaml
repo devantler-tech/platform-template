@@ -8,3 +8,4 @@ resources:
   - job.yaml
   - external-secret.yaml
   - cilium-network-policy.yaml
+  - network-policy.yaml

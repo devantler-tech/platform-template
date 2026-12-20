@@ -1,19 +1,18 @@
 ---
-# Local-only stand-in for Cloudflare R2 so Velero + CNPG exercise the
-# exact same S3 code path in CI as in prod. Single replica, ephemeral
+# Local-only SeaweedFS stand-in for Cloudflare R2, retaining the minio:9000
+# S3 endpoint used by Velero and CNPG. Single replica, ephemeral
 # emptyDir storage -- backups themselves are throw-away here; what
 # matters is that the backup/restore flow runs end-to-end.
 #
-# The bitnami/minio chart was replaced with a hand-rolled Deployment
-# using the official minio/minio image because the bitnami image
-# 2025.7.23 ships strict SigV4 credential validation ("Credential
-# access key has length X, should be 32") that rejects Velero's
-# regular S3 calls.
+# Production backups use Cloudflare R2. This component serves disposable storage.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: minio
   namespace: minio
+  annotations:
+    # This script contains shell parameter expansion, not Flux variables.
+    kustomize.toolkit.fluxcd.io/substitute: disabled
   labels:
     app.kubernetes.io/name: minio
 spec:
@@ -28,38 +27,58 @@ spec:
       labels:
         app.kubernetes.io/name: minio
     spec:
+      # The S3 server never calls the Kubernetes API, so it has
+      # no use for a mounted ServiceAccount token (kubescape C-0034).
       automountServiceAccountToken: false
+      # fsGroup makes only the data and temporary emptyDirs writable. The
+      # distribution's ownership-changing entrypoint is not invoked.
       securityContext:
         runAsNonRoot: true
-        runAsUser: 1000
-        runAsGroup: 1000
-        fsGroup: 1000
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
         seccompProfile:
           type: RuntimeDefault
       containers:
         - name: minio
-          image: quay.io/minio/minio:RELEASE.2025-04-08T15-41-24Z@sha256:8834ae47a2de3509b83e0e70da9369c24bbbc22de42f2a2eddc530eee88acd1b
+          image: docker.io/chrislusf/seaweedfs:4.57@sha256:ac75168c58bd25cb9a01ae7e41647373c53a20894ed5696f3aa2d17f12a29e6f
+          command:
+            - /bin/sh
+            - -ec
           args:
-            - server
-            - /data
-            - --console-address
-            - :9001
+            - |
+              umask 077
+              access=$(cat /etc/minio-credentials/rootUser)
+              password=$(cat /etc/minio-credentials/rootPassword)
+              case "$access" in ''|*[!A-Za-z0-9_+=/-]*) exit 1;; esac
+              case "$password" in ''|*[!A-Za-z0-9_+=/-]*) exit 1;; esac
+              test "${#access}" -ge 3
+              test "${#access}" -le 64
+              test "${#password}" -ge 8
+              test "${#password}" -le 128
+              test "$(wc -c </etc/minio-credentials/rootUser)" -eq "${#access}"
+              test "$(wc -c </etc/minio-credentials/rootPassword)" -eq "${#password}"
+              printf '{"identities":[{"name":"fixture","credentials":[{"accessKey":"%s","secretKey":"%s"}],"actions":["Admin","Read","List","Tagging","Write"]}]}' "$access" "$password" >/tmp/s3.json
+              unset access password
+              exec /usr/bin/weed -logtostderr=true server -dir=/data -filer -s3 \
+                -ip=127.0.0.1 -ip.bind=127.0.0.1 -s3.ip.bind=0.0.0.0 \
+                -s3.port=9000 -s3.port.grpc=19000 -s3.config=/tmp/s3.json -s3.iam=false \
+                -s3.port.iceberg=0 -s3.port.lance=0 -master.telemetry=false \
+                -master.volumeSizeLimitMB=64 -volume.max=4
           securityContext:
             runAsNonRoot: true
             allowPrivilegeEscalation: false
             capabilities:
               drop: ["ALL"]
             readOnlyRootFilesystem: true
-          env:
-            - name: MINIO_ROOT_USER
-              value: minio
-            - name: MINIO_ROOT_PASSWORD
-              value: minio-local-development-only
+          # The shell's printf builtin generates one private identity file from
+          # required, JSON-safe mounted keys. Empty/malformed keys stop startup;
+          # credential bytes never enter environment variables or process argv.
+          # Internal HTTP APIs bind loopback; Cilium permits only S3 HTTP
+          # ingress from Pod peers, blocking the additional management gRPC port.
           ports:
             - name: api
               containerPort: 9000
-            - name: console
-              containerPort: 9001
           readinessProbe:
             tcpSocket:
               port: api
@@ -80,6 +99,16 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /data
+            - name: tmp
+              mountPath: /tmp
+            - name: root-credentials
+              mountPath: /etc/minio-credentials
+              readOnly: true
       volumes:
         - name: data
           emptyDir: {}
+        - name: tmp
+          emptyDir: {}
+        - name: root-credentials
+          secret:
+            secretName: minio-root-credentials
