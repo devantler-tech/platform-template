@@ -6,5 +6,6 @@ resources:
   - config-map.yaml
   - deployment.yaml
   - cilium-network-policy.yaml
+  - network-policy.yaml
   - pod-disruption-budget.yaml
   - service.yaml
