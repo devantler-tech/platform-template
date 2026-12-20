@@ -48,7 +48,7 @@ jobs:
     if: github.repository == 'devantler-tech/platform-template' && github.event_name != 'workflow_dispatch'
     permissions:
       contents: read
-    uses: devantler-tech/.github/.github/workflows/validate-retired-repo-links.yaml@b155208c9ede77fc0da9d390c30cdf8a18c9f5f6 # v26.12.20
+    uses: devantler-tech/.github/.github/workflows/validate-retired-repo-links.yaml@89080307ad265dd63f46379d532332efe3549144 # v26.16.6
 
   changes:
     name: 🔍 Detect Changes
