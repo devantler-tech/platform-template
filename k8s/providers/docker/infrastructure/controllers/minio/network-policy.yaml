@@ -1,0 +1,12 @@
+# Deny ingress and egress by default for the local S3 workloads.
+# The Cilium policy grants S3 access to the backup clients and permits DNS.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+  namespace: minio
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
