@@ -14,7 +14,7 @@ jobs:
     # own cluster repo. The template repo itself ships no release (it is the sync
     # source; downstream instances release independently).
     if: github.repository != 'devantler-tech/platform-template'
-    uses: devantler-tech/.github/.github/workflows/create-release.yaml@cd8e7102307d071ca4c42852aecb21148b575e9f # v26.10.1
+    uses: devantler-tech/.github/.github/workflows/create-release.yaml@b155208c9ede77fc0da9d390c30cdf8a18c9f5f6 # v26.12.20
     with:
       # Skip semantic-release's success/fail hooks, which comment on referenced
       # issues and PRs. A bare `fix #N` meant for another repository otherwise
