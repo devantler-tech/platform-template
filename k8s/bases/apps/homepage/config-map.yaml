@@ -116,7 +116,7 @@ data:
               href: https://github.com/orgs/example-org/packages
         - Projects:
             - icon: si-github-#181717
-              href: https://github.com/orgs/example-org/projects/1
+              href: https://github.com/example-org?tab=projects
     - Developer Tools:
         - Codecov:
             - icon: si-codecov-#F01F7A
