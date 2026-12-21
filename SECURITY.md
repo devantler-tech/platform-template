@@ -13,13 +13,13 @@ not receive security backports.
 following private channels:
 
 1. **Preferred** — open a private security advisory via GitHub, using **this
-   repository's** Security tab → *Advisories* → *Report a vulnerability* (an
-   instance created from this template inherits its own advisory inbox). This
-   keeps the report inside the repository's coordinated-disclosure workflow and
-   gives the maintainer a private space to discuss and patch.
+    repository's** Security tab → *Advisories* → *Report a vulnerability* (an
+    instance created from this template inherits its own advisory inbox). This
+    keeps the report inside the repository's coordinated-disclosure workflow and
+    gives the maintainer a private space to discuss and patch.
 2. As a fallback, email <admin@example.com> with `[platform-security]` in the
-   subject line. *(Instances created from this template should replace this
-   address with their own security contact.)*
+    subject line. *(Instances created from this template should replace this
+    address with their own security contact.)*
 
 When you report, please include:
 
@@ -33,7 +33,7 @@ When you report, please include:
 We are a single-maintainer project; responses are best-effort but we aim for:
 
 | Severity | First acknowledgement | Triage decision | Fix or mitigation |
-| -------- | --------------------- | --------------- | ----------------- |
+|----------|-----------------------|-----------------|-------------------|
 | Critical | 48 hours              | 5 days          | 14 days           |
 | High     | 5 days                | 14 days         | 30 days           |
 | Medium   | 14 days               | 30 days         | next minor        |

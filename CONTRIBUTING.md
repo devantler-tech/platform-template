@@ -69,15 +69,15 @@ kubectl kustomize k8s/clusters/prod/ > /dev/null
 
 ## Which checks a change needs
 
-| You changed | Run |
-|---|---|
-| Anything under `k8s/`, `talos*/`, or a `ksail*.yaml` file | The five commands above |
-| The observability stack (Coroot, audit-log-forwarder, the cluster heartbeat) | `./scripts/validate-observability-option.sh` |
-| A HelmRelease or Flux Kustomization in a new namespace, or the production Flux `Alert` | `./scripts/validate-alert-coverage.sh` and `./scripts/tests/test-alert-coverage.sh` |
-| Single sign-on hosts or routes (oauth2-proxy, Dex) | `./scripts/tests/test-oauth2-proxy-sso-redirects.sh` |
-| Cilium default-deny network policies | `./scripts/tests/test-default-deny-shape.sh` |
-| `.github/workflows/bootstrap.yaml` or its documented inputs | `./scripts/validate-bootstrap-workflow.sh` (needs [actionlint](https://github.com/rhysd/actionlint)) |
-| A manifest's file or directory name | The naming check in [`docs/VALIDATION.md`](docs/VALIDATION.md#manifest-naming) (needs Go) |
+| You changed                                                                            | Run                                                                                                  |
+|----------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------|
+| Anything under `k8s/`, `talos*/`, or a `ksail*.yaml` file                              | The five commands above                                                                              |
+| The observability stack (Coroot, audit-log-forwarder, the cluster heartbeat)           | `./scripts/validate-observability-option.sh`                                                         |
+| A HelmRelease or Flux Kustomization in a new namespace, or the production Flux `Alert` | `./scripts/validate-alert-coverage.sh` and `./scripts/tests/test-alert-coverage.sh`                  |
+| Single sign-on hosts or routes (oauth2-proxy, Dex)                                     | `./scripts/tests/test-oauth2-proxy-sso-redirects.sh`                                                 |
+| Cilium default-deny network policies                                                   | `./scripts/tests/test-default-deny-shape.sh`                                                         |
+| `.github/workflows/bootstrap.yaml` or its documented inputs                            | `./scripts/validate-bootstrap-workflow.sh` (needs [actionlint](https://github.com/rhysd/actionlint)) |
+| A manifest's file or directory name                                                    | The naming check in [`docs/VALIDATION.md`](docs/VALIDATION.md#manifest-naming) (needs Go)            |
 
 Do not edit `*.enc.yaml` files or [`.sops.yaml`](.sops.yaml): they are encrypted placeholders that
 the bootstrap replaces. [`AGENTS.md`](AGENTS.md) explains where a manifest change belongs (a shared
