@@ -242,7 +242,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           # renovate: datasource=github-releases depName=devantler-tech/ksail extractVersion=^v(?<version>.+)$
-          KSAIL_VERSION: "7.219.1"
+          KSAIL_VERSION: "7.219.2"
         run: |
           gh release download "v${KSAIL_VERSION}" --repo devantler-tech/ksail \
             --pattern "ksail_${KSAIL_VERSION}_linux_amd64.tar.gz" --output /tmp/ksail.tar.gz --clobber
