@@ -54,7 +54,7 @@ concurrency:
 
 env:
   # renovate: datasource=github-releases depName=devantler-tech/ksail extractVersion=^v(?<version>.+)$
-  KSAIL_VERSION: "7.218.29"
+  KSAIL_VERSION: "7.219.1"
 
 jobs:
   bootstrap:
