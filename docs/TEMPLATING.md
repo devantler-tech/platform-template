@@ -25,17 +25,17 @@ Files: [`ksail.yaml`](../ksail.yaml) (local), [`ksail.prod.yaml`](../ksail.prod.
 
 Only these fields genuinely vary per instance:
 
-| Field | local | prod | Filled by bootstrap from |
-|---|---|---|---|
-| `metadata.name` | cluster short name (`local`) | `prod` | — (fixed) |
-| `spec.cluster.connection.context` | kubeconfig context | kubeconfig context | — (fixed) |
-| `spec.cluster.localRegistry.registry` | n/a | OCI registry URL for the manifest artifact | repo owner/name (`REPLACE_OWNER`/`REPLACE_REPO`) + `GHCR_TOKEN` |
-| `spec.provider.hetzner.location` | n/a | primary Hetzner location (`fsn1`, `nbg1`, `hel1`, …) | `HETZNER_LOCATION` Variable |
-| `spec.provider.hetzner.{controlPlane,worker}ServerType` | n/a | Hetzner server types (default `cx33`) | — (edit to resize) |
-| `spec.provider.hetzner.networkCidr` | n/a | private network CIDR | — (edit if it clashes) |
-| `spec.cluster.autoscaler.node.pools` | n/a | node pool definitions (name, serverType, location, min, max) | — (edit to tune autoscaling) |
-| `spec.cluster.autoscaler.node.maxNodesTotal` | n/a | hard ceiling on total cluster nodes | — (edit to cap cost) |
-| `spec.workload.kustomizationFile` | `clusters/local` | `clusters/prod` | — (choose a default or opt-in profile) |
+| Field                                                   | local                        | prod                                                         | Filled by bootstrap from                                        |
+|---------------------------------------------------------|------------------------------|--------------------------------------------------------------|-----------------------------------------------------------------|
+| `metadata.name`                                         | cluster short name (`local`) | `prod`                                                       | — (fixed)                                                       |
+| `spec.cluster.connection.context`                       | kubeconfig context           | kubeconfig context                                           | — (fixed)                                                       |
+| `spec.cluster.localRegistry.registry`                   | n/a                          | OCI registry URL for the manifest artifact                   | repo owner/name (`REPLACE_OWNER`/`REPLACE_REPO`) + `GHCR_TOKEN` |
+| `spec.provider.hetzner.location`                        | n/a                          | primary Hetzner location (`fsn1`, `nbg1`, `hel1`, …)         | `HETZNER_LOCATION` Variable                                     |
+| `spec.provider.hetzner.{controlPlane,worker}ServerType` | n/a                          | Hetzner server types (default `cx33`)                        | — (edit to resize)                                              |
+| `spec.provider.hetzner.networkCidr`                     | n/a                          | private network CIDR                                         | — (edit if it clashes)                                          |
+| `spec.cluster.autoscaler.node.pools`                    | n/a                          | node pool definitions (name, serverType, location, min, max) | — (edit to tune autoscaling)                                    |
+| `spec.cluster.autoscaler.node.maxNodesTotal`            | n/a                          | hard ceiling on total cluster nodes                          | — (edit to cap cost)                                            |
+| `spec.workload.kustomizationFile`                       | `clusters/local`             | `clusters/prod`                                              | — (choose a default or opt-in profile)                          |
 
 Everything else (distribution, provider, CNI, GitOps engine, timeouts,
 `certManager`/`metricsServer`/`policyEngine`, Talos/Kubernetes version pins,
@@ -46,10 +46,10 @@ autoscaler is documented in [`node-autoscaling.md`](node-autoscaling.md).
 
 Both default cluster paths run Coroot. A new instance selects nothing:
 
-| Cluster | Path | Earlier opt-in path |
-|---|---|---|
+| Cluster        | Path             | Earlier opt-in path     |
+|----------------|------------------|-------------------------|
 | local / Docker | `clusters/local` | `clusters/local-coroot` |
-| prod / Hetzner | `clusters/prod` | `clusters/prod-coroot` |
+| prod / Hetzner | `clusters/prod`  | `clusters/prod-coroot`  |
 
 Coroot used to be an opt-in profile selected through
 `spec.workload.kustomizationFile` in the KSail config. The two `-coroot` paths
@@ -161,10 +161,10 @@ The default paths do not load this shared policy, so existing instances remain
 unchanged until they select it. To fill missing identity labels at admission,
 change only `spec.workload.kustomizationFile` in the KSail config for the cluster:
 
-| Cluster | Default | Recommended-label profile |
-|---|---|---|
+| Cluster        | Default          | Recommended-label profile           |
+|----------------|------------------|-------------------------------------|
 | local / Docker | `clusters/local` | `clusters/local-recommended-labels` |
-| prod / Hetzner | `clusters/prod` | `clusters/prod-recommended-labels` |
+| prod / Hetzner | `clusters/prod`  | `clusters/prod-recommended-labels`  |
 
 The profile adds the SHA-pinned shared `add-recommended-labels` Kyverno policy.
 It fills missing `app` and `app.kubernetes.io/name` labels on Deployments,
@@ -196,12 +196,12 @@ Existing instances with either operator need a staged retirement.
 
 1. Migrate any remaining virtual machines and preserve their disk data.
 2. Merge a separate change to the instance's GitOps source that removes any
-   `KubeVirt` and `CDI` custom resources while keeping their operators and API
-   definitions. Wait for Flux to reconcile and confirm the resources have finished
-   deleting. [Upstream KubeVirt deletion guide](https://kubevirt.io/user-guide/operations/updating_and_deletion/#deleting-kubevirt)
+    `KubeVirt` and `CDI` custom resources while keeping their operators and API
+    definitions. Wait for Flux to reconcile and confirm the resources have finished
+    deleting. [Upstream KubeVirt deletion guide](https://kubevirt.io/user-guide/operations/updating_and_deletion/#deleting-kubevirt)
 3. Merge the template sync to prune the remaining managed objects. Check for
-   API objects left behind by the operators after reconciliation. Remove the old
-   instance-owned `talos/workers/kubevirt.yaml` patch separately.
+    API objects left behind by the operators after reconciliation. Remove the old
+    instance-owned `talos/workers/kubevirt.yaml` patch separately.
 
 ### 3. Per-cluster overlay
 
@@ -322,13 +322,13 @@ required.
 
 1. `cp -R talos talos-<env>` (or reuse `talos`).
 2. `cp -R k8s/clusters/prod k8s/clusters/<env>` and update `cluster_name` +
-   `provider` in the new overlay’s `cluster-meta` patch.
+    `provider` in the new overlay’s `cluster-meta` patch.
 3. Edit `k8s/clusters/<env>/bootstrap/variables-cluster-{config-map,secret.enc}.yaml`
-   (re-encrypt the secret file with your Age key).
+    (re-encrypt the secret file with your Age key).
 4. `cp ksail.prod.yaml ksail.<env>.yaml` and update the per-cluster fields in
-   [§1](#1-ksail-configs--one-per-environment).
+    [§1](#1-ksail-configs--one-per-environment).
 5. Wire the new environment into [`.github/workflows/`](../.github/workflows) as
-   needed.
+    needed.
 
 That’s the complete set of edits — everything else is inherited from the shared
 scaffold.

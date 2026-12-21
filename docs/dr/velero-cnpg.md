@@ -8,7 +8,7 @@ contents, and Postgres data.
 
 ## Architecture
 
-```
+```text
                 ┌─────────────────────────────────────┐
                 │  Cloudflare R2                      │
                 │  bucket: <your-bucket>              │
@@ -17,11 +17,11 @@ contents, and Postgres data.
                 └─────────────────────────────────────┘
                               ▲           ▲
                               │           │
-                       ┌──────┴───┐  ┌────┴───────────────┐
-                       │ Velero   │  │ CloudNativePG      │
-                       │ Kopia    │  │ Cluster + Barman   │
-                       │ uploader │  │ (per-Cluster)      │
-                       └──────────┘  └────────────────────┘
+                      ┌───────┴───┐  ┌────┴───────────────┐
+                      │ Velero    │  │ CloudNativePG      │
+                      │ Kopia     │  │ Cluster + Barman   │
+                      │ uploader  │  │ (per-Cluster)      │
+                      └───────────┘  └────────────────────┘
 ```
 
 Credentials are SOPS-encrypted in `variables-base-secret.enc.yaml` and
@@ -63,13 +63,13 @@ The local Docker cluster runs a single SeaweedFS replica with ephemeral storage.
 Velero and CNPG use its S3 endpoint through the Flux variable overrides in
 `k8s/clusters/local/bootstrap/`.
 
-| Variable               | Local value                                       |
-| ---------------------- | ------------------------------------------------- |
-| `r2_endpoint`          | `http://minio.minio.svc.cluster.local:9000`       |
+| Variable               | Local value                                     |
+|------------------------|-------------------------------------------------|
+| `r2_endpoint`          | `http://minio.minio.svc.cluster.local:9000`     |
 | `r2_region`            | `us-east-1`                                     |
-| `r2_bucket`            | `platform-backups`                                |
-| `r2_access_key_id`     | `minio` (SOPS-encrypted)                          |
-| `r2_secret_access_key` | `minio-local-development-only` (SOPS-encrypted)   |
+| `r2_bucket`            | `platform-backups`                              |
+| `r2_access_key_id`     | `minio` (SOPS-encrypted)                        |
+| `r2_secret_access_key` | `minio-local-development-only` (SOPS-encrypted) |
 
 No code changes between local and prod — only the variable values differ.
 This is the whole point of the substitution layer: the CI restore drill
