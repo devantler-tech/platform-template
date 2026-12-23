@@ -37,7 +37,7 @@ jobs:
 
       - name: 🏷️ Validate naming conventions
         id: naming
-        uses: devantler-tech/.github/actions/validate-naming@b155208c9ede77fc0da9d390c30cdf8a18c9f5f6 # v26.12.20
+        uses: devantler-tech/.github/actions/validate-naming@ab2b3e3c2b8e77595d8e6694341adee4cb61ad77 # v26.21.40
         with:
           config-file: ${{ hashFiles('.github/manifest-naming.local.yaml') != '' && '.github/manifest-naming.local.yaml' || '.github/manifest-naming.yaml' }}
 
