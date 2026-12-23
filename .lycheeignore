@@ -1,0 +1,21 @@
+# URLs that the link check must not resolve. One regular expression per line.
+
+# A host without a dot is never an internet address. These are templated hostnames such as
+# https://dex.${domain}, which the checker cuts off at the variable, and localhost.
+^https?://[^./]+/?$
+^http://localhost:8250/oidc/callback$
+
+# Names that resolve only inside a cluster or on a local network.
+^https?://[^/]*\.svc(\.cluster\.local)?(:[0-9]+)?(/|$)
+^https?://[^/]*\.lan(:[0-9]+)?(/|$)
+^https?://127\.0\.0\.1(:[0-9]+)?(/|$)
+
+# Placeholders that every new deployment replaces.
+^https?://([^/]*\.)?example\.com(/|$)
+^https://github\.com/orgs/example-org/
+
+# API routes with a variable in the address. The real address exists only at run time.
+^https://api\.cloudflare\.com/client/v4/zones(\?name=\$|/\$%7B)
+
+# This dashboard answers automated requests with 403.
+^https://dash\.cloudflare\.com/$

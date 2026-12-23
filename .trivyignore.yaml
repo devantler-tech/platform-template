@@ -1,0 +1,45 @@
+---
+# Trivy checks that do not apply to the listed files, each with its technical reason.
+# Fix a finding in the manifest whenever it describes a real weakness.
+misconfigurations:
+  - id: KSV-0037
+    paths:
+      - k8s/bases/infrastructure/**
+      - k8s/providers/*/infrastructure/**
+    statement: >-
+      The network plugin, DNS, metrics, cloud controller, storage driver, shared gateway and
+      their routes are cluster components that belong in kube-system. Applications stay checked.
+  - id: KSV-0109
+    paths:
+      - k8s/clusters/*/bootstrap/variables-cluster-config-map.yaml
+    statement: The matched key external_secrets_replicas holds a replica count, not a secret.
+  - id: KSV-01010
+    paths:
+      - k8s/clusters/*/bootstrap/variables-cluster-config-map.yaml
+    statement: The matched key admin_email holds the public certificate contact address.
+  - id: KSV-0113
+    paths:
+      - k8s/bases/infrastructure/vault-config/role.yaml
+    statement: >-
+      The bootstrap job stores the generated unseal keys. It may create a Secret and may read or
+      change only the one named openbao-unseal.
+  - id: KSV-0036
+    paths:
+      - k8s/bases/infrastructure/vault-config/job.yaml
+      - k8s/providers/hetzner/infrastructure/controllers/platform-health-alert/cron-job.yaml
+    statement: >-
+      Both jobs call the Kubernetes API. Automatic mounting is already off, and the matched volume
+      is a short-lived token of a dedicated, narrowly bound service account.
+  - id: KSV-0125
+    paths:
+      - k8s/bases/apps/cluster-heartbeat/cron-job.yaml
+      - k8s/bases/infrastructure/controllers/auth-proxy/deployment.yaml
+      - k8s/bases/infrastructure/vault-backup/cron-job.yaml
+      - k8s/bases/infrastructure/vault-config/job.yaml
+      - k8s/providers/docker/infrastructure/controllers/minio/deployment.yaml
+      - k8s/providers/docker/infrastructure/controllers/minio/job.yaml
+      - k8s/providers/hetzner/infrastructure/controllers/kubelet-serving-cert-approver/deployment.yaml
+      - k8s/providers/hetzner/infrastructure/controllers/platform-health-alert/cron-job.yaml
+    statement: >-
+      The check only knows a fixed list of cloud registries. These public images are pinned by
+      digest in the manifest, or in the kustomization for the vendored approver.

@@ -4,8 +4,9 @@ kind: Kustomization
 resources:
   # Vendored from the upstream v0.12.1 release's deploy/ha-install.yaml
   # (tag commit f72897c68e38185aeca848952d10a094054642ba), one document per
-  # file with the upstream bytes unchanged. The HA variant runs 2 replicas with
-  # leader election (one active approver plus a warm standby) and a required
+  # file. Only the checkov.io/skip1 annotations and document markers are ours.
+  # The HA variant runs 2 replicas with leader election (one active approver
+  # plus a warm standby) and a required
   # hostname anti-affinity, so losing a node does not stop kubelet
   # serving-certificate approval. On a version bump, re-vendor every document
   # from the new release tag and update newTag and digest below together.
