@@ -65,12 +65,12 @@ for kind in HelmRelease Kustomization; do
   # Only the Flux kinds count. A `kind: Kustomization` in the kustomize.config.k8s.io
   # API group is a build input, not a Flux resource.
   case "${kind}" in
-    HelmRelease) group="helm.toolkit.fluxcd.io" ;;
-    Kustomization) group="kustomize.toolkit.fluxcd.io" ;;
-    *)
-      echo "::error::Unknown watched kind ${kind}."
-      exit 64
-      ;;
+  HelmRelease) group="helm.toolkit.fluxcd.io" ;;
+  Kustomization) group="kustomize.toolkit.fluxcd.io" ;;
+  *)
+    echo "::error::Unknown watched kind ${kind}."
+    exit 64
+    ;;
   esac
 
   # These Flux APIs are namespaced and this render path has no targetNamespace

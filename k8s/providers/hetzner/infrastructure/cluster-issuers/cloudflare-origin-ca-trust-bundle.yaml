@@ -1,3 +1,4 @@
+---
 # Distributes the Cloudflare Origin ECC CA root + system CAs to all namespaces
 # as the ConfigMap "cloudflare-origin-ca". Required so that in-cluster clients
 # can verify TLS connections to the Cilium gateway when CoreDNS

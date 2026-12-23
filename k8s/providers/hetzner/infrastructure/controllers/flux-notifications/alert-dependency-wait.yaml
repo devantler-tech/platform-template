@@ -1,3 +1,4 @@
+---
 # Dependency waits are info events in Flux. Match only their message shape so
 # other successful or routine info events do not create operator noise.
 apiVersion: notification.toolkit.fluxcd.io/v1beta3

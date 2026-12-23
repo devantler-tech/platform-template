@@ -29,7 +29,7 @@ readonly providers=(hetzner docker)
 readonly profiles=(default)
 layers_of() {
   case "$1" in
-    default) echo infrastructure/controllers infrastructure apps ;;
+  default) echo infrastructure/controllers infrastructure apps ;;
   esac
 }
 readonly dex_file='k8s/bases/infrastructure/controllers/dex/helm-release.yaml'

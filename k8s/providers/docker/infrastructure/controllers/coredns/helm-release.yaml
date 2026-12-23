@@ -1,3 +1,4 @@
+---
 # TODO(#14): CoreDNS Deployment -> HelmRelease. Docker-provider only — Talos's own
 # CoreDNS is disabled via talos-local/cluster/disable-coredns.yaml (cluster.coreDNS.disabled:
 # true) so this chart owns the whole stack (ServiceAccount + RBAC + Deployment + Service +

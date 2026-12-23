@@ -1,3 +1,4 @@
+---
 # Daily backup verification of OpenBao data. Vault data is persisted on a
 # PVC and backed up by Velero. This job logs vault health and seal status
 # for monitoring.
@@ -21,14 +22,34 @@ spec:
             app: vault-snapshot
         spec:
           serviceAccountName: vault-snapshot
+          automountServiceAccountToken: false
           restartPolicy: OnFailure
           securityContext:
-            runAsUser: 100
-            runAsGroup: 1000
-            fsGroup: 1000
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            fsGroup: 10001
+            seccompProfile:
+              type: RuntimeDefault
           containers:
             - name: snapshot
               image: quay.io/openbao/openbao:2.5.3@sha256:fdc6da21ca6963560c32336fd7feb9cf2d5e52668f1a1647205a4b41171f0806
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              volumeMounts:
+                - name: vault-auth-token
+                  mountPath: /var/run/secrets/openbao-auth
+                  readOnly: true
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 32Mi
+                limits:
+                  cpu: 250m
+                  memory: 128Mi
               env:
                 - name: BAO_ADDR
                   value: http://openbao.openbao.svc.cluster.local:8200
@@ -36,8 +57,8 @@ spec:
                 - /bin/sh
                 - -ec
                 - |
-                  # Authenticate via Kubernetes auth
-                  JWT=$(cat /var/run/secrets/kubernetes.io/serviceaccount/token)
+                  # Authenticate with the token projected for this container.
+                  JWT=$(cat /var/run/secrets/openbao-auth/token)
                   VAULT_TOKEN=$(bao write -field=token auth/kubernetes/login \
                     role=vault-snapshot \
                     jwt="$JWT")
@@ -55,3 +76,12 @@ spec:
                   fi
 
                   echo "Vault is unsealed and healthy."
+          volumes:
+            - name: vault-auth-token
+              projected:
+                # Octal 0440 gives the snapshot process read access through fsGroup.
+                defaultMode: 288
+                sources:
+                  - serviceAccountToken:
+                      path: token
+                      expirationSeconds: 3600

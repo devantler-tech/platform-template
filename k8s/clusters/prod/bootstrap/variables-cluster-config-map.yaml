@@ -93,4 +93,3 @@ data:
   openbao_storage_size: 10Gi
   # --- External Secrets Operator ---
   external_secrets_replicas: "2"
-

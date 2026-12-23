@@ -1,3 +1,4 @@
+---
 # Mutates Deployment, StatefulSet, DaemonSet, Job, and CronJob pod templates
 # to stamp default `resources.requests` and `resources.limits` into containers
 # that don't already declare them.

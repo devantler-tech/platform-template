@@ -1,3 +1,4 @@
+---
 # PSA enforce label intentionally NOT set on the keda namespace.
 #
 # The keda-add-ons-http-* pods (controller-manager, interceptor,

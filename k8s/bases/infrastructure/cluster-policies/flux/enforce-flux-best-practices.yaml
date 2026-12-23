@@ -1,3 +1,4 @@
+---
 # TODO: Upstream `enforce-flux-best-practices.yaml` to Kyverno policies repository.
 #
 # Validates that every Flux Kustomization and HelmRelease in the cluster

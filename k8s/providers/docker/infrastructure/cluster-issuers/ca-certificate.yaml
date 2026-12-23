@@ -1,3 +1,4 @@
+---
 # Self-signed CA Certificate that generates the platform-ca-key-pair Secret.
 # This replaces the former SOPS-encrypted CA key pair — cert-manager
 # issues the CA cert and renews it before expiry. The private key is

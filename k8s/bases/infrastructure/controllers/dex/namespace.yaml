@@ -1,3 +1,4 @@
+---
 # PSA enforce label intentionally NOT set on the dex namespace.
 #
 # The upstream dex chart ships the dex container with a partial

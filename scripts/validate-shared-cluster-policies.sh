@@ -27,13 +27,9 @@ assert_policy_contract() {
   local rendered_path="$1"
 
   yq eval-all -o=json '.' "${rendered_path}" |
-    jq -s -e --arg name "${policy_name}" '
-      [.[] | select(
-        type == "object"
-        and .apiVersion == "kyverno.io/v1"
-        and .kind == "ClusterPolicy"
-        and .metadata.name == $name
-      )] as $policies
+    jq -L "${repo_root}/scripts" -s -e --arg name "${policy_name}" '
+      include "cluster-policies";
+      cluster_policies($name) as $policies
       | $policies[0].spec.rules as $rules
       | ($policies | length) == 1
         and (($policies[0].spec | keys) == ["background", "rules"])

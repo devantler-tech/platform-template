@@ -1,3 +1,4 @@
+---
 # Coroot sees workload health, but it cannot observe failed Flux builds,
 # applies, or health checks. Error events cover those failure classes without
 # introducing another polling workload.

@@ -8,19 +8,13 @@
   "assigneesFromCodeOwners": true,
   "minimumReleaseAge": "7 days",
   "flux": {
-    "fileMatch": [
-      "^k8s/.+\\.ya?ml$"
-    ]
+    "fileMatch": ["^k8s/.+\\.ya?ml$"]
   },
   "argocd": {
-    "fileMatch": [
-      "^k8s/.+\\.yaml$"
-    ]
+    "fileMatch": ["^k8s/.+\\.yaml$"]
   },
   "kubernetes": {
-    "fileMatch": [
-      "^k8s/.+\\.ya?ml$"
-    ]
+    "fileMatch": ["^k8s/.+\\.ya?ml$"]
   },
   "github-actions": {
     "enabled": false
@@ -29,9 +23,7 @@
     {
       "customType": "regex",
       "description": "Bump pinned CLI versions in workflows (Dependabot can't track curl-downloaded release assets). Matches any '# renovate: ...\\n<NAME>_VERSION: \"<ver>\"' pair — currently used for KSAIL_VERSION, COSIGN_VERSION, SYFT_VERSION, GITLEAKS_VERSION.",
-      "fileMatch": [
-        "^\\.github/workflows/.+\\.ya?ml$"
-      ],
+      "fileMatch": ["^\\.github/workflows/.+\\.ya?ml$"],
       "matchStrings": [
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+) extractVersion=(?<extractVersion>\\S+)\\s+[A-Z][A-Z0-9_]*_VERSION:\\s*\"(?<currentValue>[^\"]+)\""
       ]
@@ -39,9 +31,7 @@
     {
       "customType": "regex",
       "description": "Track Coroot CR image.name pins, which Renovate's Kubernetes manager does not detect.",
-      "fileMatch": [
-        "^k8s/bases/infrastructure/coroot/coroot\\.ya?ml$"
-      ],
+      "fileMatch": ["^k8s/bases/infrastructure/coroot/coroot\\.ya?ml$"],
       "matchStrings": [
         "name:\\s*(?<depName>ghcr\\.io/coroot/[a-z-]+):(?<currentValue>\\S+)"
       ],
@@ -57,21 +47,14 @@
   },
   "vulnerabilityAlerts": {
     "enabled": true,
-    "labels": [
-      "security",
-      "priority/high"
-    ],
+    "labels": ["security", "priority/high"],
     "minimumReleaseAge": "0 days",
     "automerge": true
   },
   "packageRules": [
     {
       "description": "Security-critical controllers — labelled so security-driven bumps are visible in the PR feed. Automerge stays ON: CI (system-test on a real Talos+Docker cluster, kubescape NSA scan, gitleaks, zizmor, CodeQL) is the trust gate.",
-      "matchManagers": [
-        "helmv3",
-        "flux",
-        "kubernetes"
-      ],
+      "matchManagers": ["helmv3", "flux", "kubernetes"],
       "matchPackageNames": [
         "/^cilium$/",
         "/^tetragon$/",
@@ -93,9 +76,7 @@
         "/^reloader$/"
       ],
       "automerge": true,
-      "labels": [
-        "security/review-required"
-      ]
+      "labels": ["security/review-required"]
     },
     {
       "description": "Talos / KSail config changes — labelled for visibility. Automerge stays ON: CI's system-test boots a real Talos+Docker cluster from the patched config, so a broken machine-config patch fails bring-up before merge.",
@@ -106,15 +87,11 @@
         "ksail.yaml"
       ],
       "automerge": true,
-      "labels": [
-        "security/review-required"
-      ]
+      "labels": ["security/review-required"]
     },
     {
       "description": "Major versions — automerged. CI (full system-test, kubescape NSA scan, manifest validation) is the trust gate.",
-      "matchUpdateTypes": [
-        "major"
-      ],
+      "matchUpdateTypes": ["major"],
       "automerge": true
     },
     {
@@ -128,7 +105,5 @@
       "minimumReleaseAge": "0 days"
     }
   ],
-  "ignorePaths": [
-    "k8s/bases/infrastructure/cluster-policies/samples"
-  ]
+  "ignorePaths": ["k8s/bases/infrastructure/cluster-policies/samples"]
 }
