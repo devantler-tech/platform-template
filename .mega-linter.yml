@@ -6,6 +6,9 @@ SPELL_CSPELL_ARGUMENTS: --no-show-suggestions
 # HelmRepository uses the repository root as its configuration value. Helm
 # loads index.yaml from that root, which is the resource the link check verifies.
 # cspell:words kubeshop fairwinds
+# Trivy reads this file only when it is named.
+REPOSITORY_TRIVY_ARGUMENTS: --ignorefile .trivyignore.yaml
+
 SPELL_LYCHEE_ARGUMENTS:
   - "--remap"
   - >-
