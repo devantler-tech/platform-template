@@ -64,8 +64,8 @@ ksail --config ksail.yaml workload validate
 ```
 
 It builds every manifest for the local cluster, fills in the variables and checks each resource
-against its schema. After a minute or two it prints `✔ 265 files validated` (the number grows
-with the scaffold) and exits 0. Lines that start with `⚠` are warnings about checks that need a
+against its schema. After a few minutes it prints a line such as `✔ 255 files validated` (the
+number changes with the scaffold) and exits 0. Lines that start with `⚠` are warnings about checks that need a
 network download or a live cluster, not failures. It proves that the manifests are well formed, not
 that a cluster built from them is healthy; for that, continue with *Local development* below.
 
@@ -73,7 +73,20 @@ that a cluster built from them is healthy; for that, continue with *Local develo
 
 You need neither Hetzner nor the Bootstrap workflow to develop locally: the local cluster runs on
 Docker. Install [Docker](https://docs.docker.com/get-docker/) and
-[KSail](https://github.com/devantler-tech/ksail), then:
+[KSail](https://github.com/devantler-tech/ksail).
+
+Docker must run on Linux kernel 6.15 or newer, because Talos 1.14 does not start in a container on
+an older one ([siderolabs/talos#14476](https://github.com/siderolabs/talos/issues/14476)). On macOS
+and Windows, that is the kernel of Docker's virtual machine. Check yours with
+`docker info --format '{{.KernelVersion}}'`.
+
+> **Secrets locally.** A fresh copy carries placeholder `*.enc.yaml` files that are not encrypted
+> to a real key yet. Generate your own Age key, add its public half to [`.sops.yaml`](.sops.yaml)
+> and encrypt the seed secrets with `sops -e` — or run the Bootstrap workflow with the `local`
+> environment. See [`docs/TEMPLATING.md`](docs/TEMPLATING.md) and
+> [`docs/secret-rotation.md`](docs/secret-rotation.md).
+
+Then create the cluster and deploy to it:
 
 ```bash
 ksail cluster create
@@ -94,12 +107,6 @@ ksail --config ksail.prod.yaml workload validate # production cluster
 ```
 
 Tear the cluster down with `ksail cluster delete`.
-
-> **Secrets locally.** A fresh copy carries placeholder `*.enc.yaml` files that are not encrypted
-> to a real key yet. Generate your own Age key, add its public half to [`.sops.yaml`](.sops.yaml)
-> and encrypt the seed secrets with `sops -e` — or run the Bootstrap workflow with the `local`
-> environment. See [`docs/TEMPLATING.md`](docs/TEMPLATING.md) and
-> [`docs/secret-rotation.md`](docs/secret-rotation.md).
 
 ## Documentation
 
