@@ -102,6 +102,9 @@ start, with [age](https://github.com/FiloSottile/age) and [SOPS](https://github.
     sops -e -i k8s/clusters/local/bootstrap/variables-cluster-secret.enc.yaml
     ```
 
+Keep these edits on a branch of their own. The Bootstrap workflow fills in the same placeholders
+itself, and fails on a branch where they are already replaced.
+
 Then create the cluster and deploy to it:
 
 ```bash
