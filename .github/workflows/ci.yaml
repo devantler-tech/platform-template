@@ -179,7 +179,7 @@ jobs:
           distribution: Talos
           provider: Docker
           # renovate: datasource=github-releases depName=devantler-tech/ksail extractVersion=^v(?<version>.+)$
-          ksail-version: "7.202.70"
+          ksail-version: "7.224.0"
           init: "false"
           validate: "true"
           scan: "true"
