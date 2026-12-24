@@ -49,8 +49,8 @@ GHCR_TOKEN=placeholder ksail --config ksail.prod.yaml workload validate
 git diff --check
 ```
 
-Every command must exit 0. Each `ksail` run takes a minute or two, prints one `✔ … validated` line
-per directory and file, then `✔ 265 files validated` (the number grows with the scaffold), possibly
+Every command must exit 0. Each `ksail` run takes a few minutes, prints one `✔ … validated` line
+per directory and file, then a line such as `✔ 255 files validated` (the number changes with the scaffold), possibly
 followed by `⚠` warning lines. The two scripts each end with a `✓` line, and `git diff --check`
 prints nothing. `GHCR_TOKEN` is a dummy value that lets a field in `ksail.prod.yaml` expand; nothing
 is pushed anywhere.

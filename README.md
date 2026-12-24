@@ -64,8 +64,8 @@ ksail --config ksail.yaml workload validate
 ```
 
 It builds every manifest for the local cluster, fills in the variables and checks each resource
-against its schema. After a minute or two it prints `✔ 265 files validated` (the number grows
-with the scaffold) and exits 0. Lines that start with `⚠` are warnings about checks that need a
+against its schema. After a few minutes it prints a line such as `✔ 255 files validated` (the
+number changes with the scaffold) and exits 0. Lines that start with `⚠` are warnings about checks that need a
 network download or a live cluster, not failures. It proves that the manifests are well formed, not
 that a cluster built from them is healthy; for that, continue with *Local development* below.
 
@@ -73,7 +73,39 @@ that a cluster built from them is healthy; for that, continue with *Local develo
 
 You need neither Hetzner nor the Bootstrap workflow to develop locally: the local cluster runs on
 Docker. Install [Docker](https://docs.docker.com/get-docker/) and
-[KSail](https://github.com/devantler-tech/ksail), then:
+[KSail](https://github.com/devantler-tech/ksail).
+
+Docker must run on Linux kernel 6.15 or newer, because Talos 1.14 does not start in a container on
+an older one ([siderolabs/talos#14476](https://github.com/siderolabs/talos/issues/14476)). On macOS
+and Windows, that is the kernel of Docker's virtual machine. Check yours with
+`docker info --format '{{.KernelVersion}}'`.
+
+A fresh copy has placeholder secrets that are not encrypted yet. Replace them before the first
+start, with [age](https://github.com/FiloSottile/age) and [SOPS](https://github.com/getsops/sops):
+
+1. Create a key with `age-keygen -o keys.txt` in the folder where SOPS looks for it:
+    `~/.config/sops/age/` on Linux, `~/Library/Application Support/sops/age/` on macOS.
+2. Replace every `<INSTANCE_AGE_PUBLIC_KEY>` in [`.sops.yaml`](.sops.yaml) with the public key it
+    prints.
+3. Replace the `REPLACE_ME` values in `k8s/bases/bootstrap/` and `k8s/clusters/local/bootstrap/`;
+    [`docs/TEMPLATING.md`](docs/TEMPLATING.md) explains them. Generate three of them:
+    `openssl rand -base64 32 | tr -- '+/' '-_'` for `oauth2_proxy_cookie_secret`, and
+    `openssl rand -hex 32` for each of `dex_client_secret` and `flux_web_client_secret`. Backups stay
+    on the local cluster, so generate the `r2_*` access key and secret too, each with
+    `openssl rand -hex 16`, and use the same pair in both secret files.
+4. Replace `example-org` under `k8s/` with your GitHub organization. To sign in to the services, you
+    must be in its `platform` team.
+5. Encrypt both secret files before you commit anything:
+
+    ```bash
+    sops -e -i k8s/bases/bootstrap/variables-base-secret.enc.yaml
+    sops -e -i k8s/clusters/local/bootstrap/variables-cluster-secret.enc.yaml
+    ```
+
+Keep these edits on a branch of their own. The Bootstrap workflow fills in the same placeholders
+itself, and fails on a branch where they are already replaced.
+
+Then create the cluster and deploy to it:
 
 ```bash
 ksail cluster create
@@ -94,12 +126,6 @@ ksail --config ksail.prod.yaml workload validate # production cluster
 ```
 
 Tear the cluster down with `ksail cluster delete`.
-
-> **Secrets locally.** A fresh copy carries placeholder `*.enc.yaml` files that are not encrypted
-> to a real key yet. Generate your own Age key, add its public half to [`.sops.yaml`](.sops.yaml)
-> and encrypt the seed secrets with `sops -e` — or run the Bootstrap workflow with the `local`
-> environment. See [`docs/TEMPLATING.md`](docs/TEMPLATING.md) and
-> [`docs/secret-rotation.md`](docs/secret-rotation.md).
 
 ## Documentation
 

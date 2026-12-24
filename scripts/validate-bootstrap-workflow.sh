@@ -119,12 +119,14 @@ else
   stubs="$test_root/stubs"
   mkdir -p "$stubs"
   # shellcheck disable=SC2016 # $0 and $* belong to the stub and expand when it runs.
-  printf '#!/usr/bin/env bash\necho "$0 $*" >>"%s/mutations"\n' "$test_root" >"$stubs/yq"
-  cp "$stubs/yq" "$stubs/sops"
+  printf '#!/usr/bin/env bash\necho "$0 $*" >>"%s/mutations"\necho "$OAUTH2_PROXY_COOKIE_SECRET" >>"%s/cookies"\n' \
+    "$test_root" "$test_root" >"$stubs/yq"
+  # shellcheck disable=SC2016 # As above.
+  printf '#!/usr/bin/env bash\necho "$0 $*" >>"%s/mutations"\n' "$test_root" >"$stubs/sops"
   chmod +x "$stubs/yq" "$stubs/sops"
 
   run_encrypt() { # $1 = openssl stub exit status
-    printf '#!/usr/bin/env bash\n[ %s -eq 0 ] || exit %s\necho generated\n' "$1" "$1" >"$stubs/openssl"
+    printf '#!/usr/bin/env bash\n[ %s -eq 0 ] || exit %s\necho "ab+/ab+/8="\n' "$1" "$1" >"$stubs/openssl"
     chmod +x "$stubs/openssl"
     rm -f "$test_root/mutations"
     env -i PATH="$stubs:$PATH" CLUSTER_HEARTBEAT_URL= \
@@ -135,6 +137,11 @@ else
     fail "the encryption script failed with a working secret generator: $(cat "$test_root/encrypt.out")"
   elif [[ ! -s "$test_root/mutations" ]]; then
     fail "the encryption behavior test did not reach the secret writes"
+  fi
+  # oauth2-proxy decodes the cookie secret as URL-safe base64. With a "+" or "/" it reads the
+  # text as a raw 44-byte key and refuses to start.
+  if [[ "$(sort -u "$test_root/cookies" 2>/dev/null)" != "ab-_ab-_8=" ]]; then
+    fail "the oauth2-proxy cookie secret must be written as URL-safe base64"
   fi
   if run_encrypt 7; then
     fail "the encryption script continued after the secret generator failed"

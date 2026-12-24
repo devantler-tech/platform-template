@@ -248,7 +248,8 @@ jobs:
           # so a failed generator would continue with an empty secret.
           DEX_CLIENT_SECRET="$(openssl rand -hex 32)"
           FLUX_WEB_CLIENT_SECRET="$(openssl rand -hex 32)"
-          OAUTH2_PROXY_COOKIE_SECRET="$(openssl rand -base64 32)"
+          # oauth2-proxy accepts only URL-safe base64 here.
+          OAUTH2_PROXY_COOKIE_SECRET="$(openssl rand -base64 32 | tr -- '+/' '-_')"
           export DEX_CLIENT_SECRET FLUX_WEB_CLIENT_SECRET OAUTH2_PROXY_COOKIE_SECRET
 
           # The cluster heartbeat is the one off-cluster dead-man signal and has
