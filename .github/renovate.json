@@ -22,10 +22,10 @@
   "customManagers": [
     {
       "customType": "regex",
-      "description": "Bump pinned CLI versions in workflows (Dependabot can't track curl-downloaded release assets). Matches any '# renovate: ...\\n<NAME>_VERSION: \"<ver>\"' pair — currently used for KSAIL_VERSION, COSIGN_VERSION, SYFT_VERSION, GITLEAKS_VERSION.",
+      "description": "Bump pinned CLI versions in workflows (Dependabot can't track curl-downloaded release assets). Matches a '# renovate: ...' comment followed by <NAME>_VERSION, version or ksail-version — used for the KSail version inputs, KSAIL_VERSION, COSIGN_VERSION, SYFT_VERSION, GITLEAKS_VERSION.",
       "fileMatch": ["^\\.github/workflows/.+\\.ya?ml$"],
       "matchStrings": [
-        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+) extractVersion=(?<extractVersion>\\S+)\\s+[A-Z][A-Z0-9_]*_VERSION:\\s*\"(?<currentValue>[^\"]+)\""
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+) extractVersion=(?<extractVersion>\\S+)\\s+(?:[A-Z][A-Z0-9_]*_VERSION|(?:ksail-)?version):\\s*\"(?<currentValue>[^\"]+)\""
       ]
     },
     {

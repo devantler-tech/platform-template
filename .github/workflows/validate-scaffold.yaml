@@ -42,20 +42,10 @@ jobs:
           persist-credentials: false # read-only job; never pushes, so don't keep the token
 
       - name: ⚙️ Setup KSail
-        # Install the KSail CLI from the release tarball via curl — the same
-        # method as cd.yaml so the validate gate and the deploy path can never
-        # validate against different ksail versions. Renovate keeps this pin
-        # current via the custom regex manager in .github/renovate.json.
-        env:
-          GH_TOKEN: ${{ github.token }}
+        uses: devantler-tech/.github/actions/setup-ksail-cli@3e04ae104ccb0415f51b2ee599cbef97b52304c8 # v27.1.0
+        with:
           # renovate: datasource=github-releases depName=devantler-tech/ksail extractVersion=^v(?<version>.+)$
-          KSAIL_VERSION: "7.223.15"
-        run: |
-          gh release download "v${KSAIL_VERSION}" --repo devantler-tech/ksail \
-            --pattern "ksail_${KSAIL_VERSION}_linux_amd64.tar.gz" --output /tmp/ksail.tar.gz --clobber
-          tar -xzf /tmp/ksail.tar.gz -C /tmp
-          sudo install /tmp/ksail /usr/local/bin/ksail
-          ksail --version
+          version: "7.223.15"
 
       - name: 🧪 Validate heartbeat image contract
         run: ./scripts/tests/test-heartbeat-image-contract.sh
