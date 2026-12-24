@@ -89,8 +89,10 @@ start, with [age](https://github.com/FiloSottile/age) and [SOPS](https://github.
    prints.
 3. Replace the `REPLACE_ME` values in `k8s/bases/bootstrap/` and `k8s/clusters/local/bootstrap/`;
    [`docs/TEMPLATING.md`](docs/TEMPLATING.md) explains them. Generate three of them:
-   `openssl rand -base64 32` for `oauth2_proxy_cookie_secret`, and `openssl rand -hex 32` for each
-   of `dex_client_secret` and `flux_web_client_secret`.
+   `openssl rand -base64 32 | tr -- '+/' '-_'` for `oauth2_proxy_cookie_secret`, and
+   `openssl rand -hex 32` for each of `dex_client_secret` and `flux_web_client_secret`. Backups stay
+   on the local cluster, so make up the `r2_*` access key and secret (eight characters or more), and use the same pair in both
+   secret files.
 4. Replace `example-org` under `k8s/` with your GitHub organization. To sign in to the services, you
    must be in its `platform` team.
 5. Encrypt both secret files before you commit anything:
