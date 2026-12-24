@@ -235,7 +235,7 @@ jobs:
         # artifact); the SBOM is attested to the registry in the next step.
         env:
           # renovate: datasource=github-releases depName=anchore/syft extractVersion=^v(?<version>.+)$
-          SYFT_VERSION: "1.57.2"
+          SYFT_VERSION: "1.58.0"
         uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           image: ghcr.io/${{ github.repository }}/manifests@${{ steps.cosign-sign.outputs.digest }}
