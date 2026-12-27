@@ -32,8 +32,8 @@ spec:
       runAsGroup: 1000
       privileged: false
     scaler:
-      replicas: ${keda_scaler_replicas:=1}
+      replicas: ${keda_scaler_replicas:=2}
     interceptor:
       replicas:
-        min: ${keda_interceptor_min_replicas:=1}
+        min: ${keda_interceptor_min_replicas:=2}
         max: 3

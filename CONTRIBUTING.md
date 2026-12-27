@@ -58,6 +58,8 @@ is pushed anywhere.
 `⚠` lines are warnings, not failures. `skipped Helm render` means a chart could not be downloaded
 (no network, or no registry access), so that release was checked as written and not rendered.
 `Kyverno policy warning … not evaluable offline` means a rule needs a live namespace to decide.
+`Kyverno policy warning … failed (audit)` means a manifest breaks one of the template's own policies:
+fix the manifest, or exempt it in the policy and say why.
 
 Without KSail you can still confirm that both cluster entry points build, which catches a broken
 reference but not a schema error:

@@ -29,9 +29,15 @@
 #     zero), the Hubble and Longhorn UIs, external-dns (>1 = duplicate DNS
 #     writes) and origin-ca-issuer;
 #   * lean leader-election controllers off every serving path (VPA
-#     recommender/updater, Kyverno reports/cleanup, the KEDA metrics API server,
-#     the Longhorn driver deployer, the SPIRE server): a single replica only
-#     delays reconciliation or reporting, never user traffic.
+#     recommender/updater, Kyverno background/reports/cleanup, the KEDA metrics
+#     API server, the KEDA HTTP add-on operator, the Tetragon operator, the
+#     Longhorn driver deployer, the SPIRE server): a single replica only delays
+#     reconciliation or reporting, never user traffic;
+#   * autoscaled: the KEDA HTTP add-on's interceptor leaves its replica count
+#     to a ScaledObject, which takes its minimum from
+#     keda_interceptor_min_replicas;
+#   * single by design: OpenBao (one server that owns its storage; two need its
+#     HA mode) and the local-only Testkube (a drain only delays a test run).
 apiVersion: policies.kyverno.io/v1
 kind: ValidatingPolicy
 metadata:
@@ -75,7 +81,8 @@ spec:
           'velero', 'flux-system', 'observability', 'kubescape', 'minio']
     # Named exemptions, one list per reason: scale-to-zero apps and
     # single-replica UIs; single-writer controllers; lean leader-election
-    # controllers whose outage delays only an idempotent loop.
+    # controllers whose outage delays only an idempotent loop; the interceptor
+    # that KEDA scales; components that are single by design.
     - name: namedExempt
       expression: >-
         object.metadata.name in ['whoami', 'hubble-ui', 'longhorn-ui'] ||
@@ -83,9 +90,14 @@ spec:
         object.metadata.name in [
           'vertical-pod-autoscaler-vpa-recommender',
           'vertical-pod-autoscaler-vpa-updater',
-          'kyverno-reports-controller', 'kyverno-cleanup-controller',
-          'keda-operator-metrics-apiserver', 'longhorn-driver-deployer',
-          'spire-server']
+          'kyverno-background-controller', 'kyverno-reports-controller',
+          'kyverno-cleanup-controller', 'keda-operator-metrics-apiserver',
+          'keda-add-ons-http-controller-manager', 'tetragon-operator',
+          'longhorn-driver-deployer', 'spire-server'] ||
+        object.metadata.name == 'keda-add-ons-http-interceptor' ||
+        object.metadata.name in [
+          'openbao', 'testkube-api-server', 'testkube-minio-testkube',
+          'testkube-mongodb', 'testkube-nats']
     - name: exempt
       expression: >-
         variables.workloadExempt || variables.templateExempt ||
