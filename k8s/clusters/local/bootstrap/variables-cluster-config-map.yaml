@@ -13,6 +13,13 @@ data:
   issuer_group: cert-manager.io
   issuer_kind: ClusterIssuer
   issuer_name: platform-ca
+  # One replica each: every local node is a container on the same machine, so a
+  # second replica protects nothing and only takes memory. The base runs two.
+  external_secrets_replicas: "1"
+  keda_interceptor_min_replicas: "1"
+  keda_operator_replicas: "1"
+  keda_scaler_replicas: "1"
+  keda_webhooks_replicas: "1"
   # Local override: point R2-shaped backup config at in-cluster MinIO so
   # Velero / CNPG run unchanged code paths against a local stand-in.
   r2_endpoint: http://minio.minio.svc.cluster.local:9000
