@@ -51,6 +51,9 @@ From then on, merging a pull request deploys through the merge queue, and pushin
 deploys through the CD pipeline. [`docs/BOOTSTRAP.md`](docs/BOOTSTRAP.md) is the full guide,
 including verification, teardown and troubleshooting.
 
+Do you use an AI assistant? It reads [`AGENTS.md`](AGENTS.md#maintenance). Name the people it may
+trust there, and change the rules to fit how you work.
+
 ## Check it without a cluster
 
 Before you create anything, you can confirm that the scaffold in a fresh copy is sound. This needs

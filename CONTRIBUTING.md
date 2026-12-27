@@ -79,11 +79,30 @@ kubectl kustomize k8s/clusters/prod/ > /dev/null
 | Single sign-on hosts or routes (oauth2-proxy, Dex)                                     | `./scripts/tests/test-oauth2-proxy-sso-redirects.sh`                                                 |
 | Cilium default-deny network policies                                                   | `./scripts/tests/test-default-deny-shape.sh`                                                         |
 | `.github/workflows/bootstrap.yaml` or its documented inputs                            | `./scripts/validate-bootstrap-workflow.sh` (needs [actionlint](https://github.com/rhysd/actionlint)) |
+| `AGENTS.md`, `CLAUDE.md` or `.claude/`                                                 | `./scripts/tests/test-instance-ai-rules.sh`                                                          |
 | A manifest's file or directory name                                                    | The naming check in [`docs/VALIDATION.md`](docs/VALIDATION.md#manifest-naming) (needs Go)            |
 
 Do not edit `*.enc.yaml` files or [`.sops.yaml`](.sops.yaml): they are encrypted placeholders that
 the bootstrap replaces. [`AGENTS.md`](AGENTS.md) explains where a manifest change belongs (a shared
 base or one cluster's overlay) and the naming rules.
+
+## Maintaining the template
+
+This section is for the AI agents that maintain `devantler-tech/platform-template`. It adds to
+*Maintenance* in [`AGENTS.md`](AGENTS.md#maintenance), and wins where the two differ.
+
+- Follow the shared rules in the
+  [devantler-tech monorepo](https://github.com/devantler-tech/monorepo/blob/main/AGENTS.md). They say
+  whom to trust, how an agent marks its work, and when it may merge a pull request.
+- `AGENTS.md`, `CLAUDE.md` and `.claude/` are copied into every new platform. Keep them right for any
+  owner, and put what applies only here into this section.
+  `./scripts/tests/test-instance-ai-rules.sh` checks that.
+- This repository is public, and a change reaches every platform made from it. Prefer additive,
+  backward-compatible changes, and never commit a value that belongs to one platform.
+- Fix shared files here and not in one platform. A file listed in `.templatesyncignore` is only a
+  starting point that its owner changes, so keep it small and general.
+- Never run a cluster here, and never run the branch of an outside contributor.
+- Pin every GitHub Action to a full commit hash, our own included. `zizmor.yml` enforces it.
 
 ## What hosted CI runs
 
