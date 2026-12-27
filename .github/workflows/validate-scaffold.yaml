@@ -50,6 +50,11 @@ jobs:
       - name: 🧪 Validate heartbeat image contract
         run: ./scripts/tests/test-heartbeat-image-contract.sh
 
+      - name: 🤖 Validate the AI rules a new platform inherits
+        # A new platform copies these files. They must not name our accounts or
+        # our agents, or its AI assistant follows our rules and not its owner's.
+        run: ./scripts/tests/test-instance-ai-rules.sh
+
       - name: 🔭 Validate the observability stack
         # Coroot is the default on both providers and kube-prometheus-stack is
         # retired: the validator renders every provider payload and both cluster
