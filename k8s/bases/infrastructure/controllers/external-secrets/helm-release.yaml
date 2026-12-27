@@ -24,7 +24,7 @@ spec:
   # https://github.com/external-secrets/external-secrets/blob/main/deploy/charts/external-secrets/values.yaml
   values:
     installCRDs: true
-    replicaCount: ${external_secrets_replicas:=1}
+    replicaCount: ${external_secrets_replicas:=2}
     topologySpreadConstraints:
       - maxSkew: 1
         topologyKey: kubernetes.io/hostname
@@ -34,7 +34,7 @@ spec:
             app.kubernetes.io/name: external-secrets
             app.kubernetes.io/instance: external-secrets
     webhook:
-      replicaCount: ${external_secrets_replicas:=1}
+      replicaCount: ${external_secrets_replicas:=2}
       topologySpreadConstraints:
         - maxSkew: 1
           topologyKey: kubernetes.io/hostname
@@ -43,7 +43,7 @@ spec:
             matchLabels:
               app.kubernetes.io/name: external-secrets-webhook
     certController:
-      replicaCount: ${external_secrets_replicas:=1}
+      replicaCount: ${external_secrets_replicas:=2}
       topologySpreadConstraints:
         - maxSkew: 1
           topologyKey: kubernetes.io/hostname

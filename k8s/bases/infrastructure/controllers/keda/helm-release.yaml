@@ -23,6 +23,6 @@ spec:
     crds:
       install: true
     operator:
-      replicaCount: ${keda_operator_replicas:=1}
+      replicaCount: ${keda_operator_replicas:=2}
     webhooks:
-      replicaCount: ${keda_webhooks_replicas:=1}
+      replicaCount: ${keda_webhooks_replicas:=2}

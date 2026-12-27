@@ -65,9 +65,16 @@ ksail --config ksail.yaml workload validate
 
 It builds every manifest for the local cluster, fills in the variables and checks each resource
 against its schema. After a few minutes it prints a line such as `✔ 255 files validated` (the
-number changes with the scaffold) and exits 0. Lines that start with `⚠` are warnings about checks that need a
-network download or a live cluster, not failures. It proves that the manifests are well formed, not
-that a cluster built from them is healthy; for that, continue with *Local development* below.
+number changes with the scaffold) and exits 0.
+
+Lines that start with `⚠` never fail the check. Read them like this:
+
+- `not evaluable offline`: one of the cluster's policies needs a running cluster to give an answer.
+- `failed (audit)`: a manifest breaks one of the cluster's policies. That policy only reports and
+  never blocks, and the line says how to fix the manifest or exempt it.
+
+The check proves that the manifests are well formed, not that a cluster built from them is healthy;
+for that, continue with *Local development* below.
 
 ## Local development
 
