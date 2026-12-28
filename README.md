@@ -158,6 +158,10 @@ built with [KSail](https://github.com/devantler-tech/ksail),
 [Flux](https://fluxcd.io), [Talos Linux](https://www.talos.dev), and the open-source
 projects listed in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
+Platform Template is made by [Devantler Tech](https://devantler.tech/), a small software business in Denmark.
+We also build [web apps](https://devantler.tech/web-apps/) and
+[integrations](https://devantler.tech/integrations/) for others at a fixed price.
+
 ## License
 
 See [`LICENSE`](LICENSE). Security policy: [`SECURITY.md`](SECURITY.md).
