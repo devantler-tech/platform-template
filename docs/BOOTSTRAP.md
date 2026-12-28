@@ -89,7 +89,7 @@ their job:
 - [`release.yaml`](../.github/workflows/release.yaml) creates each release and its `v*`
   tag. A tag pushed with `GITHUB_TOKEN` would not start `cd.yaml`.
 - [`todos.yaml`](../.github/workflows/todos.yaml) files an issue for each to-do comment
-  and adds it to the devantler-tech project board.
+  and adds it to the devantler-tech project board. Only the board needs the token.
 - [`template-sync.yaml`](../.github/workflows/template-sync.yaml) keeps your instance
   current with this template: every Monday at 06:00 UTC it opens a pull request with
   the template’s changes, including security baseline updates. `GITHUB_TOKEN` cannot
@@ -104,17 +104,17 @@ The broker serves only the `main` branch of repositories in the devantler-tech
 organization. A run on another branch could run workflow code nobody has reviewed, so
 it gets no token: start manual runs from `main`.
 
-**These three workflows therefore work only in devantler-tech repositories.** The broker
+**The to-do scan works in every instance.** Outside devantler-tech it files its issues with
+`GITHUB_TOKEN` and uses no project board.
+
+**The release and the template sync work only in devantler-tech repositories.** The broker
 gives tokens only to devantler-tech’s own systems, so in an instance outside
-devantler-tech each of them fails at its token step. Such an instance replaces them with
+devantler-tech both fail at their token step. Such an instance replaces them with
 workflows that use its own credentials, and lists each file it changes in its
 `.templatesyncignore` so the next sync does not bring the template’s copy back:
 
 - **Release:** a release workflow that signs in with the instance’s own GitHub App or
   token. The shared release workflow has no setting for this.
-- **To-do scan:** set `optional-project-auth: true` and `project: ""` in `todos.yaml`.
-  The scanner then files its issues with `GITHUB_TOKEN` and adds them to no project
-  board.
 - **Template sync:** set `use-app-token: false` in `template-sync.yaml` to sync with
   `GITHUB_TOKEN`. A template change under `.github/workflows/` then cannot be pushed,
   and the sync pull request does not trigger your CI.
@@ -359,7 +359,8 @@ If the **Get a sync token from the token broker** step fails, one of these is th
 - The run started on a branch other than `main`, which the broker does not serve.
 - The `template-sync` job no longer grants `id-token: write`.
 
-The release and to-do scan workflows fail at their token steps for the same reasons.
+The release fails at its token step for the same reasons. In devantler-tech repositories, so
+does the to-do scan.
 See [Release, the to-do scan and template sync use the token broker](#2-release-the-to-do-scan-and-template-sync-use-the-token-broker).
 
 ### It refuses to run in the template repo
