@@ -107,17 +107,17 @@ it gets no token: start manual runs from `main`.
 **The to-do scan works in every instance.** Outside devantler-tech it files its issues with
 `GITHUB_TOKEN` and uses no project board.
 
-**The release and the template sync work only in devantler-tech repositories.** The broker
-gives tokens only to devantler-tech’s own systems, so in an instance outside
-devantler-tech both fail at their token step. Such an instance replaces them with
-workflows that use its own credentials, and lists each file it changes in its
-`.templatesyncignore` so the next sync does not bring the template’s copy back:
+**Automatic releases run only in Devantler Tech instances.** In an instance outside
+Devantler Tech, the Release workflow explains the skip in its Actions summary.
+To release manually, use **Releases → Draft a new release** in your repository and
+publish it with a new version tag, such as `v1.2.3`, on the commit to deploy. The tag
+starts the instance’s deployment workflow.
 
-- **Release:** a release workflow that signs in with the instance’s own GitHub App or
-  token. The shared release workflow has no setting for this.
-- **Template sync:** set `use-app-token: false` in `template-sync.yaml` to sync with
-  `GITHUB_TOKEN`. A template change under `.github/workflows/` then cannot be pushed,
-  and the sync pull request does not trigger your CI.
+**Template sync still needs setup outside Devantler Tech.** Set `use-app-token: false`
+in `template-sync.yaml` to sync with `GITHUB_TOKEN` and list the file in
+`.templatesyncignore` to preserve your edit. A template change under `.github/workflows/`
+cannot be pushed with that token. GitHub may also require approval before CI runs on the
+sync pull request.
 
 To check the setup, run *Actions → 🔄 Template Sync → Run workflow* on `main`.
 
