@@ -40,7 +40,7 @@ Hetzner cluster with live DNS, unattended:
     [Release, the to-do scan and the weekly template sync](docs/BOOTSTRAP.md#2-release-the-to-do-scan-and-template-sync-use-the-token-broker)
     need no App of their own in Devantler Tech repositories. In other repositories, the to-do
     scan works with `GITHUB_TOKEN` and the release workflow explains how to release manually.
-    See the guide for the separate template sync setup.
+    The weekly template sync needs one GitHub setting there, which the guide names.
 3. **Add your Variables and Secrets** — Variables such as `DOMAIN`, `CLOUDFLARE_ZONE`,
     `ADMIN_EMAIL` and `HETZNER_LOCATION`, and Secrets such as `HCLOUD_TOKEN` and
     `CLOUDFLARE_API_TOKEN`; [the full list](docs/BOOTSTRAP.md#configuration) says what each one is

@@ -95,10 +95,10 @@ their job:
   the template’s changes, including security baseline updates. `GITHUB_TOKEN` cannot
   change workflow files.
 
-All three get that token from the devantler-tech GitHub token broker, so they need no
-App, variable or secret of their own, and they do not use the bootstrap App. Each job
-proves which repository and branch it runs in (`id-token: write`), and the broker
-returns a short-lived token.
+In devantler-tech repositories, all three get that token from the devantler-tech GitHub
+token broker, so they need no App, variable or secret of their own, and they do not use
+the bootstrap App. Each job proves which repository and branch it runs in
+(`id-token: write`), and the broker returns a short-lived token.
 
 The broker serves only the `main` branch of repositories in the devantler-tech
 organization. A run on another branch could run workflow code nobody has reviewed, so
@@ -113,11 +113,12 @@ To release manually, use **Releases → Draft a new release** in your repository
 publish it with a new version tag, such as `v1.2.3`, on the commit to deploy. The tag
 starts the instance’s deployment workflow.
 
-**Template sync still needs setup outside Devantler Tech.** Set `use-app-token: false`
-in `template-sync.yaml` to sync with `GITHUB_TOKEN` and list the file in
-`.templatesyncignore` to preserve your edit. A template change under `.github/workflows/`
-cannot be pushed with that token. GitHub may also require approval before CI runs on the
-sync pull request.
+**Template sync needs one setting outside Devantler Tech.** Turn on *Settings → Actions →
+General → Allow GitHub Actions to create and approve pull requests*, because the sync opens
+its pull request with `GITHUB_TOKEN` there. That token cannot change workflow files, so the
+sync keeps yours and lists the ones the template changed in a comment on the pull request.
+Copy over the ones you want. GitHub may also require approval before CI runs on the sync
+pull request.
 
 To check the setup, run *Actions → 🔄 Template Sync → Run workflow* on `main`.
 
@@ -246,7 +247,7 @@ pipelines, all of which run the **idempotent** `ksail cluster update` (not
 - **`cd.yaml`** — on a `v*` tag: deploys the tagged release to prod with
   `ksail cluster update`.
 - **`template-sync.yaml`** — every Monday: opens a pull request with the template’s
-  changes, with a token from the devantler-tech GitHub token broker
+  changes
   ([details](#2-release-the-to-do-scan-and-template-sync-use-the-token-broker)).
 
 Day-to-day, you simply open PRs and merge them, or cut a `v*` tag. The cluster
@@ -354,14 +355,15 @@ on the instance repo**.
 
 If the **Get a sync token from the token broker** step fails, one of these is the cause:
 
-- The repository is outside the devantler-tech organization, which the broker does not
-  serve.
 - The run started on a branch other than `main`, which the broker does not serve.
 - The `template-sync` job no longer grants `id-token: write`.
 
 The release fails at its token step for the same reasons. In devantler-tech repositories, so
 does the to-do scan.
 See [Release, the to-do scan and template sync use the token broker](#2-release-the-to-do-scan-and-template-sync-use-the-token-broker).
+
+If the sync cannot open its pull request in an instance outside devantler-tech, turn on
+*Settings → Actions → General → Allow GitHub Actions to create and approve pull requests*.
 
 ### It refuses to run in the template repo
 

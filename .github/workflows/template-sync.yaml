@@ -27,11 +27,13 @@ jobs:
       contents: write
       pull-requests: write
       id-token: write
-    uses: devantler-tech/.github/.github/workflows/template-sync.yaml@ab2b3e3c2b8e77595d8e6694341adee4cb61ad77 # v26.21.40
+    uses: devantler-tech/.github/.github/workflows/template-sync.yaml@9dc0e25265eec952ec532fcbd35be977f1bfe9e6 # v28.4.0
     with:
       source-repo-path: devantler-tech/platform-template
-      # Push with the App token: GITHUB_TOKEN can never update workflow files, so a
-      # template change under .github/workflows would otherwise stop the sync. The
-      # token comes from the devantler-tech GitHub token broker, which serves only
-      # devantler-tech repositories (docs/BOOTSTRAP.md, section 2).
-      use-app-token: true
+      # The App token can push the template's changes to workflow files. It comes from
+      # the devantler-tech GitHub token broker, which serves only devantler-tech
+      # repositories (docs/BOOTSTRAP.md, section 2).
+      use-app-token: ${{ github.repository_owner == 'devantler-tech' }}
+      # Everywhere else the sync uses GITHUB_TOKEN, which can never push a workflow
+      # file. Those files stay as they are, and a comment on the sync PR lists them.
+      leave-out-workflow-files: ${{ github.repository_owner != 'devantler-tech' }}
