@@ -18,9 +18,10 @@ jobs:
     if: github.repository == 'devantler-tech/platform-template' && github.event_name != 'workflow_dispatch'
     permissions:
       contents: read
-    uses: devantler-tech/.github/.github/workflows/validate-megalinter.yaml@ab2b3e3c2b8e77595d8e6694341adee4cb61ad77 # v26.21.40
+    uses: devantler-tech/.github/.github/workflows/validate-megalinter.yaml@a1cb0d83493c0f146879ef580c169a7868c61ff1 # v28.9.0
     with:
       validate-workflow-queues: true
+      download-in-parallel: true
 
   verify-baseline:
     name: Require protected template main
@@ -50,9 +51,10 @@ jobs:
     needs: verify-baseline
     permissions:
       contents: read
-    uses: devantler-tech/.github/.github/workflows/validate-megalinter.yaml@ab2b3e3c2b8e77595d8e6694341adee4cb61ad77 # v26.21.40
+    uses: devantler-tech/.github/.github/workflows/validate-megalinter.yaml@a1cb0d83493c0f146879ef580c169a7868c61ff1 # v28.9.0
     with:
       validate-workflow-queues: true
+      download-in-parallel: true
 
   validate-retired-links:
     if: github.repository == 'devantler-tech/platform-template' && github.event_name != 'workflow_dispatch'
