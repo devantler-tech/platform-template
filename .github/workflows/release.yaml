@@ -13,7 +13,7 @@ jobs:
     # The broker serves only Devantler Tech instances. The template is the sync
     # source, so it releases nothing itself.
     if: github.repository_owner == 'devantler-tech' && github.repository != 'devantler-tech/platform-template'
-    uses: devantler-tech/.github/.github/workflows/create-release.yaml@ab2b3e3c2b8e77595d8e6694341adee4cb61ad77 # v26.21.40
+    uses: devantler-tech/.github/.github/workflows/create-release.yaml@4aad542135e234b01cdc62d30ae3dbb1a3b764bf # v28.19.0
     with:
       # Skip semantic-release's success/fail hooks, which comment on referenced
       # issues and PRs. A bare `fix #N` meant for another repository otherwise
