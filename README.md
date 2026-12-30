@@ -27,6 +27,9 @@ It is the reusable, automatically bootstrapped form of
 The full component list, the cluster sizes and the repository layout are in
 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
+**Want to try it first?** [Check it without a cluster](#check-it-without-a-cluster) needs only Git, KSail and
+a few minutes. It confirms that the manifests are well formed, not that a cluster built from them is healthy.
+
 ## Quick start
 
 The [Bootstrap workflow](.github/workflows/bootstrap.yaml) takes a new repository to a running
