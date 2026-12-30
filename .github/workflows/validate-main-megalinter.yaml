@@ -12,7 +12,7 @@ jobs:
     if: github.repository_id == '1258460624' && github.ref_protected
     permissions:
       contents: read
-    uses: devantler-tech/.github/.github/workflows/validate-megalinter.yaml@a1cb0d83493c0f146879ef580c169a7868c61ff1 # v28.9.0
+    uses: devantler-tech/.github/.github/workflows/validate-megalinter.yaml@4aad542135e234b01cdc62d30ae3dbb1a3b764bf # v28.19.0
     with:
       validate-workflow-queues: true
       download-in-parallel: true

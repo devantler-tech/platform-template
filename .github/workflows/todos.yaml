@@ -13,7 +13,7 @@ jobs:
       contents: read # checkout so the scanner can read the source files
       issues: write # open/maintain the tracking issues the scanner manages
       id-token: write # the scanner asks for it everywhere, and uses it only for the project board (ADR 0020)
-    uses: devantler-tech/.github/.github/workflows/scan-for-todo-comments.yaml@ab2b3e3c2b8e77595d8e6694341adee4cb61ad77 # v26.21.40
+    uses: devantler-tech/.github/.github/workflows/scan-for-todo-comments.yaml@4aad542135e234b01cdc62d30ae3dbb1a3b764bf # v28.19.0
     with:
       # Only the project board needs a token from the broker, which serves only
       # devantler-tech. Elsewhere the scan files its issues without a board.

@@ -43,7 +43,7 @@ jobs:
           persist-credentials: false
 
       - name: ⚙️ Setup KSail
-        uses: devantler-tech/.github/actions/setup-ksail-cli@3e04ae104ccb0415f51b2ee599cbef97b52304c8 # v27.1.0
+        uses: devantler-tech/.github/actions/setup-ksail-cli@4aad542135e234b01cdc62d30ae3dbb1a3b764bf # v28.19.0
         with:
           # renovate: datasource=github-releases depName=devantler-tech/ksail extractVersion=^v(?<version>.+)$
           version: "7.231.0"
@@ -273,4 +273,4 @@ jobs:
         # Jobs) that previously only the system-test path emitted. kubectl uses
         # the Talos cert-based admin@prod kubeconfig, so no HCLOUD_TOKEN is
         # needed by the diagnostics themselves.
-        uses: devantler-tech/.github/actions/diagnose-flux@ab2b3e3c2b8e77595d8e6694341adee4cb61ad77 # v26.21.40
+        uses: devantler-tech/.github/actions/diagnose-flux@4aad542135e234b01cdc62d30ae3dbb1a3b764bf # v28.19.0
