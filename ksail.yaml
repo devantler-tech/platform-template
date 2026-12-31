@@ -16,7 +16,7 @@ spec:
     cni: Cilium
     csi: Enabled
     gitOpsEngine: Flux
-    certManager: Enabled
+    certManager: true
     metricsServer: Enabled
     policyEngine: Kyverno
     controlPlanes: 1

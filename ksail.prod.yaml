@@ -21,7 +21,7 @@ spec:
     # static node counts still apply on `cluster create`.
     autoscaler:
       node:
-        enabled: Enabled
+        enabled: true
         expander: LeastWaste
         # Whole-cluster ceiling: 3 control planes + 4 static workers + up to
         # 2 autoscaled nodes. Keep it one below the Hetzner server limit
@@ -46,7 +46,7 @@ spec:
     # rotate-server-certificates: true leaves kubelet serving CSRs
     # pending). File upstream in devantler-tech/ksail if this trips
     # bootstrap again.
-    certManager: Enabled
+    certManager: true
     metricsServer: Enabled
     policyEngine: Kyverno
     controlPlanes: 3
