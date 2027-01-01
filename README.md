@@ -8,6 +8,20 @@ backups already wired together — stood up by one unattended workflow run.
 It is the reusable, automatically bootstrapped form of
 [`devantler-tech/platform`](https://github.com/devantler-tech/platform).
 
+```mermaid
+flowchart TD
+    accTitle: Three ways to try Platform Template
+    accDescr: A copy of the template can be checked without a cluster, run on Docker, or bootstrapped on Hetzner. After production bootstrap, reviewed Git changes drive deployments.
+    copy[Copy the template] --> check[Check]
+    copy --> local[Local]
+    copy --> prod[Hetzner]
+    prod --> deploy[Deploy from Git]
+```
+
+[Check the manifests](#check-it-without-a-cluster) with Git and KSail before starting a cluster,
+or [run a local cluster](#local-development) on Docker. For production,
+[run Bootstrap](#quick-start) to provision on Hetzner, then deploy changes through reviewed pull requests.
+
 ## What you get
 
 - **A cluster that follows Git** — [Flux](https://fluxcd.io) applies what is merged, so every
@@ -26,9 +40,6 @@ It is the reusable, automatically bootstrapped form of
 
 The full component list, the cluster sizes and the repository layout are in
 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
-
-**Want to try it first?** [Check it without a cluster](#check-it-without-a-cluster) needs only Git, KSail and
-a few minutes. It confirms that the manifests are well formed, not that a cluster built from them is healthy.
 
 ## Quick start
 
