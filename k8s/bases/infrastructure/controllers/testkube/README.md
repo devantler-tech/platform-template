@@ -80,6 +80,8 @@ In a new shell, set `context` and `snapshot_dir` to the saved values, then reuse
 and `snapshot_testkube` function from the first stage. Read names from the saved `names` file.
 
 ```bash
+set -euo pipefail
+export LC_ALL=C
 snapshot_testkube after
 diff -u "$snapshot_dir/before.crds.tsv" "$snapshot_dir/after.crds.tsv"
 comm -23 "$snapshot_dir/before.resources.tsv" "$snapshot_dir/after.resources.tsv" \
