@@ -8,6 +8,8 @@ backups already wired together — stood up by one unattended workflow run.
 It is the reusable, automatically bootstrapped form of
 [`devantler-tech/platform`](https://github.com/devantler-tech/platform).
 
+<!-- cspell:words accDescr -->
+
 ```mermaid
 flowchart TD
     accTitle: Three ways to try Platform Template
