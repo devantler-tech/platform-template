@@ -45,7 +45,7 @@ jobs:
         uses: devantler-tech/.github/actions/setup-ksail-cli@4aad542135e234b01cdc62d30ae3dbb1a3b764bf # v28.19.0
         with:
           # renovate: datasource=github-releases depName=devantler-tech/ksail extractVersion=^v(?<version>.+)$
-          version: "8.0.1"
+          version: "8.0.2"
 
       - name: 🧪 Validate heartbeat image contract
         run: ./scripts/tests/test-heartbeat-image-contract.sh
